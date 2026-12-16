@@ -1,0 +1,355 @@
+---
+/**
+ * Internal styleguide: every design token, read from src/styles/tokens.css.
+ * Not indexed and not in the sitemap. Components and their states are added in Phase 1, step 4.
+ */
+import Base from '../layouts/Base.astro';
+import { contrast } from '../lib/contrast';
+import { colorTokens, textTokens } from '../lib/tokens';
+
+const white = colorTokens.find((c) => c.name === 'white')!.value;
+const fog = colorTokens.find((c) => c.name === 'fog')!.value;
+const ink = colorTokens.find((c) => c.name === 'ink')!.value;
+
+const ratio = (a: string, b: string) => {
+  const r = contrast(a, b);
+  return { text: `${r.toFixed(1)}:1`, passText: r >= 4.5, passUi: r >= 3 };
+};
+
+const colors = colorTokens.map((c) => ({
+  ...c,
+  onWhite: ratio(c.value, white),
+  onFog: ratio(c.value, fog),
+  inkOn: ratio(ink, c.value),
+}));
+
+// How each text token is set (font, width, weight) and which class applies it.
+const typeRoles: Record<string, { cls: string; spec: string; sample: string }> = {
+  'display-xl': {
+    cls: 'display-xl',
+    spec: 'Archivo 800 · width 118% · line height 0.92 · tracking −0.02em',
+    sample: 'Du logo à l’enseigne allumée.',
+  },
+  'display-l': {
+    cls: 'display-l',
+    spec: 'Archivo 800 · width 118% · line height 0.95 · tracking −0.02em',
+    sample: 'Lettres lumineuses',
+  },
+  h2: {
+    cls: 'h2',
+    spec: 'Archivo 700 · width 112% · line height 1.05 · tracking −0.01em',
+    sample: 'Fabriqué dans notre atelier',
+  },
+  h3: {
+    cls: 'h3',
+    spec: 'IBM Plex Sans 500 · line height 1.15',
+    sample: 'Éclairage frontal, arrière ou les deux',
+  },
+  body: {
+    cls: '',
+    spec: 'IBM Plex Sans 400 · line height 1.55 · max 66 characters per line',
+    sample:
+      'Chaque projet indique le type d’enseigne, l’éclairage, les matériaux, les dimensions, la ville et l’année, comme le cartouche d’un dessin d’atelier.',
+  },
+  label: {
+    cls: 'label',
+    spec: 'IBM Plex Mono 400 · uppercase · tracking +0.06em',
+    sample: 'Type d’enseigne — Éclairage — Ville, année',
+  },
+};
+
+const widths = [100, 112, 118, 125];
+const weights = [500, 600, 700, 800, 900];
+const spacing = [4, 8, 12, 16, 24, 32, 48, 72, 112, 168];
+const tailwindStep = (px: number) => px / 4;
+
+const sections = [
+  { id: 'colour', title: 'Colour' },
+  { id: 'type', title: 'Type' },
+  { id: 'spacing', title: 'Spacing' },
+  { id: 'grid', title: 'Grid' },
+  { id: 'surfaces', title: 'Surfaces and rules' },
+];
+const num = (i: number) => String(i + 1).padStart(2, '0');
+---
+
+<Base title="Styleguide · Medialux" internal>
+  <main>
+    <header class="section pb-0">
+      <div class="frame">
+        <p class="label muted">Medialux · internal page</p>
+        <h1 class="display-l mt-8">Styleguide</h1>
+        <p class="mt-6">
+          Every design token, read directly from <code class="label">src/styles/tokens.css</code>.
+          This page is not indexed and not in the sitemap.
+        </p>
+        <nav aria-label="Styleguide sections" class="mt-12">
+          <ol class="grid-12">
+            {sections.map((s, i) => (
+              <li class="col-span-6 md:col-span-4 lg:col-span-2">
+                <a href={`#${s.id}`} class="label no-underline hover:underline">
+                  <span class="muted">{num(i)}</span> {s.title}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </div>
+    </header>
+
+    <!-- 01 Colour -->
+    <section id="colour" class="section" aria-labelledby="colour-h">
+      <div class="frame">
+        <div class="grid-12 items-end">
+          <p class="label muted col-span-12 md:col-span-3">{num(0)}</p>
+          <h2 id="colour-h" class="h2 col-span-12 md:col-span-9">
+            Colour
+          </h2>
+        </div>
+        <hr class="rule-strong mt-6" />
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[760px] border-collapse text-left">
+            <caption class="sr-only">Colour tokens with their contrast ratios</caption>
+            <thead>
+              <tr class="label muted">
+                <th scope="col" class="w-24 py-3 font-normal">
+                  Swatch
+                </th>
+                <th scope="col" class="py-3 font-normal">
+                  Token
+                </th>
+                <th scope="col" class="py-3 font-normal">
+                  Use
+                </th>
+                <th scope="col" class="py-3 text-right font-normal">
+                  As text on white
+                </th>
+                <th scope="col" class="py-3 text-right font-normal">
+                  As text on fog
+                </th>
+                <th scope="col" class="py-3 text-right font-normal">
+                  Ink text on it
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {colors.map((c) => (
+                <tr class="border-t border-[var(--rule)] align-top">
+                  <td class="py-4 pr-4">
+                    <div
+                      class="h-12 w-20 border border-[var(--rule)]"
+                      style={`background: var(--color-${c.name})`}
+                    />
+                  </td>
+                  <td class="py-4 pr-6">
+                    <p class="label">{c.name}</p>
+                    <p class="label muted">{c.value}</p>
+                  </td>
+                  <td class="py-4 pr-6 text-[0.9375rem]">{c.note}</td>
+                  {[c.onWhite, c.onFog, c.inkOn].map((r) => (
+                    <td class="label py-4 text-right whitespace-nowrap">
+                      {r.text}{' '}
+                      <span class:list={[r.passText ? '' : 'muted']}>
+                        {r.passText ? 'AA' : r.passUi ? 'UI only' : 'fail'}
+                      </span>
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="label muted mt-6">
+          AA = at least 4.5:1, fine for body text. UI only = at least 3:1, fine for borders, icons
+          and large bold text.
+        </p>
+      </div>
+    </section>
+
+    <!-- 02 Type -->
+    <section id="type" class="section surface-fog" aria-labelledby="type-h">
+      <div class="frame">
+        <div class="grid-12 items-end">
+          <p class="label muted col-span-12 md:col-span-3">{num(1)}</p>
+          <h2 id="type-h" class="h2 col-span-12 md:col-span-9">
+            Type
+          </h2>
+        </div>
+        <hr class="rule-strong mt-6" />
+
+        {textTokens.map((tk) => {
+          const role = typeRoles[tk.name];
+          return (
+            <div class="grid-12 border-b border-[var(--rule)] py-8">
+              <div class="col-span-12 md:col-span-3">
+                <p class="label">{tk.name}</p>
+                <p class="label muted mt-1">{tk.note.replace(/\s*\(.*\)/, '')}</p>
+              </div>
+              <div class="col-span-12 md:col-span-9">
+                <p class:list={[role?.cls]}>{role?.sample}</p>
+                <p class="label muted mt-4">{role?.spec}</p>
+              </div>
+            </div>
+          );
+        })}
+
+        <div class="grid-12 border-b border-[var(--rule)] py-8">
+          <div class="col-span-12 md:col-span-3">
+            <p class="label">Archivo width</p>
+            <p class="label muted mt-1">weight 800</p>
+          </div>
+          <div class="col-span-12 space-y-2 md:col-span-9">
+            {widths.map((w) => (
+              <p class="flex items-baseline gap-6">
+                <span class="label muted w-12 shrink-0">{w}%</span>
+                <span
+                  class="font-display text-h2 leading-none font-extrabold"
+                  style={`font-stretch: ${w}%`}
+                >
+                  Enseigne
+                </span>
+              </p>
+            ))}
+          </div>
+        </div>
+
+        <div class="grid-12 py-8">
+          <div class="col-span-12 md:col-span-3">
+            <p class="label">Archivo weight</p>
+            <p class="label muted mt-1">width 118%</p>
+          </div>
+          <div class="col-span-12 space-y-2 md:col-span-9">
+            {weights.map((w) => (
+              <p class="flex items-baseline gap-6">
+                <span class="label muted w-12 shrink-0">{w}</span>
+                <span
+                  class="font-display text-h2 leading-none"
+                  style={`font-stretch: 118%; font-weight: ${w}`}
+                >
+                  Enseigne
+                </span>
+              </p>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 Spacing -->
+    <section id="spacing" class="section" aria-labelledby="spacing-h">
+      <div class="frame">
+        <div class="grid-12 items-end">
+          <p class="label muted col-span-12 md:col-span-3">{num(2)}</p>
+          <h2 id="spacing-h" class="h2 col-span-12 md:col-span-9">
+            Spacing
+          </h2>
+        </div>
+        <hr class="rule-strong mt-6" />
+        <ul class="mt-6 space-y-3">
+          {spacing.map((px) => (
+            <li class="flex items-center gap-4">
+              <span class="label w-14 shrink-0">{px}px</span>
+              <span class="label muted w-24 shrink-0 whitespace-nowrap">
+                Tailwind {tailwindStep(px)}
+              </span>
+              <span class="block h-3 max-w-full bg-ink" style={`width: ${px}px`} />
+            </li>
+          ))}
+        </ul>
+        <p class="label muted mt-8">
+          Section padding: 72px on phones, 112px from 1024px wide. Page margin: 20 → 64px (4vw).
+        </p>
+      </div>
+    </section>
+
+    <!-- 04 Grid -->
+    <section id="grid" class="section surface-fog" aria-labelledby="grid-h">
+      <div class="frame">
+        <div class="grid-12 items-end">
+          <p class="label muted col-span-12 md:col-span-3">{num(3)}</p>
+          <h2 id="grid-h" class="h2 col-span-12 md:col-span-9">
+            Grid
+          </h2>
+        </div>
+        <hr class="rule-strong mt-6" />
+        <p class="mt-6">
+          12 columns. Gutter 16px on phones, 24px from 768px wide. Maximum content width 1600px;
+          photos may run full-bleed.
+        </p>
+
+        <div class="grid-12 mt-8" aria-hidden="true">
+          {Array.from({ length: 12 }, (_, i) => (
+            <div class="label flex h-24 items-end justify-center bg-white pb-2 text-graphite">
+              {i + 1}
+            </div>
+          ))}
+        </div>
+
+        <p class="label muted mt-12">
+          Example: text in columns 1–5, column 6 left empty, photo in 7–12
+        </p>
+        <div class="grid-12 mt-4">
+          <div class="col-span-12 md:col-span-5">
+            <p class="h3">Text, columns 1–5</p>
+            <p class="mt-4">
+              Layouts leave columns empty on purpose. Avoid symmetric two-column splits on every
+              section.
+            </p>
+          </div>
+          <div class="label col-span-12 flex aspect-[3/2] items-center justify-center border border-dashed border-steel text-graphite md:col-span-6 md:col-start-7">
+            Photo, columns 7–12
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 Surfaces and rules -->
+    <section id="surfaces" class="section" aria-labelledby="surfaces-h">
+      <div class="frame">
+        <div class="grid-12 items-end">
+          <p class="label muted col-span-12 md:col-span-3">{num(4)}</p>
+          <h2 id="surfaces-h" class="h2 col-span-12 md:col-span-9">
+            Surfaces and rules
+          </h2>
+        </div>
+        <hr class="rule-strong mt-6" />
+        <div class="grid-12 mt-8">
+          <div class="col-span-12 border border-[var(--rule)] bg-white p-6 md:col-span-6">
+            <p class="label">white</p>
+            <p class="mt-2">Main background for every page.</p>
+          </div>
+          <div class="col-span-12 bg-fog p-6 md:col-span-6">
+            <p class="label">fog</p>
+            <p class="mt-2">Alternate sections, raised surfaces, form inputs.</p>
+          </div>
+        </div>
+
+        <div class="mt-12 space-y-8">
+          <div>
+            <p class="label muted">Hairline · 1px ink at 16%</p>
+            <hr class="rule mt-3" />
+          </div>
+          <div>
+            <p class="label muted">Strong rule · 1px ink, opens a section</p>
+            <hr class="rule-strong mt-3" />
+          </div>
+        </div>
+
+        <div class="grid-12 mt-12">
+          <div class="col-span-6 md:col-span-3">
+            <div class="h-20 bg-ink"></div>
+            <p class="label muted mt-2">Corner 0 · default</p>
+          </div>
+          <div class="col-span-6 md:col-span-3">
+            <div class="h-20 rounded-sm bg-ink"></div>
+            <p class="label muted mt-2">Corner 2px · maximum</p>
+          </div>
+          <p class="col-span-12 md:col-span-6">
+            No shadows, no larger radii: those utilities are removed from Tailwind, so they cannot
+            be used by mistake.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+</Base>

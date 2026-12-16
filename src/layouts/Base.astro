@@ -5,9 +5,11 @@ import { alternateFor, langFromPath, type Lang } from '../i18n/routes';
 interface Props {
   title: string;
   description?: string;
+  /** Internal pages (styleguide): no indexing, no language alternates. */
+  internal?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, internal = false } = Astro.props;
 const lang: Lang = langFromPath(Astro.url.pathname);
 const htmlLang = lang === 'fr' ? 'fr-CA' : 'en-CA';
 const site = Astro.site ?? new URL('https://medialux.ca');
@@ -30,10 +32,16 @@ const canonical = lang === 'fr' ? frUrl : enUrl;
       crossorigin="anonymous"
     />
     {description && <meta name="description" content={description} />}
-    <link rel="canonical" href={canonical} />
-    <link rel="alternate" hreflang="fr-CA" href={frUrl} />
-    <link rel="alternate" hreflang="en-CA" href={enUrl} />
-    <link rel="alternate" hreflang="x-default" href={frUrl} />
+    {internal ? (
+      <meta name="robots" content="noindex, nofollow" />
+    ) : (
+      <>
+        <link rel="canonical" href={canonical} />
+        <link rel="alternate" hreflang="fr-CA" href={frUrl} />
+        <link rel="alternate" hreflang="en-CA" href={enUrl} />
+        <link rel="alternate" hreflang="x-default" href={frUrl} />
+      </>
+    )}
   </head>
   <body>
     <slot />

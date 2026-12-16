@@ -122,12 +122,18 @@
  * Custom properties for the non-utility parts (grid, sections):
  */
 :root {
-  --gutter: 24px;
+  --gutter: 16px; /* 24px from 768px wide, see below */
   --page-margin: clamp(20px, 4vw, 64px);
   --section-pad: 72px;
   --rule: rgb(17 17 17 / 0.16); /* 1px hairline on white and fog */
   --rule-strong: var(--color-ink);
   --display-width: 118%; /* Archivo Expanded for headlines (wdth 112–125) */
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --gutter: 24px;
+  }
 }
 
 @media (min-width: 64rem) {
