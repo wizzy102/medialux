@@ -4,7 +4,9 @@ Everything the site needs from Medialux that we don't have yet. Each gap shows u
 
 ## Business facts
 
-- [ ] Exact street address and opening hours
+- [ ] Exact street address and opening hours (contact page, footer, JSON-LD)
+- [ ] Public email address
+- [ ] Map image for the contact page (once the address is confirmed)
 - [ ] Service area (Quebec only; which cities and regions exactly?)
 - [ ] Founding year (to write "depuis 19XX" instead of "over 25 years")
 - [ ] In-house equipment and capacity (CNC router, letter bender, paint booth, install truck or lift)
@@ -16,9 +18,9 @@ Everything the site needs from Medialux that we don't have yet. Each gap shows u
 
 ## Logo
 
-- [ ] No original vector exists. We will redraw it as a clean SVG (start of Phase 3) and Medialux approves it side by side with the current logo.
+- [ ] Logo redrawn as a clean SVG (`scripts/build-logo.py`, files in `public/brand/`). Medialux approves it side by side with the current logo.
 - [ ] Keep "by HAROUN DESIGN" in the new lockup or not?
-- [ ] Favicon: a temporary amber square for now; becomes the amber square-Kufic mark (as on the Instagram profile picture) once the logo is redrawn.
+- [x] Favicon: the amber square-Kufic mark on black, generated from the redrawn logo.
 
 ## Projects and photos
 
@@ -39,3 +41,40 @@ Everything the site needs from Medialux that we don't have yet. Each gap shows u
 - [ ] Real duration ranges for each process step (visit, design, fabrication, install)
 - [ ] Price ranges per sign type, only if Medialux approves publishing them
 - [ ] Warranty terms
+
+## Per project (shown as "À confirmer" on the site)
+
+For Le Cro Magnon, LSDE and the Medialux LED neon:
+
+- [ ] City and install year
+- [ ] Lighting type (front-lit, halo-lit, …), materials and size
+- [ ] Full project story: the brief, the constraints, what was built (2–4 short paragraphs)
+- [ ] Client permission (Le Cro Magnon and LSDE are pending)
+- [ ] Which client logos on the shop wall may be shown (Medialux neon photo)
+
+## Answers only Medialux can give
+
+- [ ] FAQ: permits (needed? who files them? timelines by city), build and install time, warranty, repairs of existing signs
+- [ ] Typical LED lifespan and energy use to quote on sign type pages
+- [ ] Reply time to quote requests ("within one business day"?)
+- [ ] Budget ranges in the quote form: keep, change or remove
+- [ ] Shop page: which fabrication steps happen in-house, and with which machines
+
+## Privacy policy (Law 25)
+
+- [ ] Name, title and contact of the person in charge of personal information
+- [ ] Where form data and photos are stored (hosting and email providers, country)
+- [ ] How long requests and photos are kept
+- [ ] Analytics tool, if any
+- [ ] Legal review of the policy and of the Bill 96 guide (marked "not legal advice")
+
+## Photos needed, by page
+
+Every grey frame marked "Photo à venir" names the photo it is waiting for. In short:
+
+- Home: the featured project by day and by night (same spot), 3 fabrication photos (returns, LED modules, acrylic faces)
+- Each sign type: one lit example
+- Shop: 7 steps (design, cutting, bending returns, LEDs and wiring, painting, checking, installation)
+- Beyond signs: 2 photos for each of logos, print, vehicle lettering, window vinyl, banners/awnings
+- Bill 96 guide: one before/after pair of an adapted sign
+- 404: a sign with a burnt-out letter, if one exists

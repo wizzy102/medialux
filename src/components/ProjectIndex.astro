@@ -104,9 +104,9 @@ const L = {
                 <Photo lang={lang} alt={photo.alt[lang]} src={photo.src} ratio="4/3" tone="night" />
               </span>
             </th>
-            <td>{signTypeNames(p.data.signTypes, lang)}</td>
-            <td>{p.data.city ?? <Todo lang={lang} />}</td>
-            <td>{p.data.year ?? <Todo lang={lang} />}</td>
+            <td data-label={L.type}>{signTypeNames(p.data.signTypes, lang)}</td>
+            <td data-label={L.where}>{p.data.city ?? <Todo lang={lang} />}</td>
+            <td data-label={L.year}>{p.data.year ?? <Todo lang={lang} />}</td>
           </tr>
         );
       })}
@@ -223,6 +223,15 @@ const L = {
       padding: 2px 0;
       border: 0;
       grid-column: 2;
+    }
+
+    .pi-row > td[data-label]::before {
+      content: attr(data-label) ' · ';
+      font-family: var(--font-mono);
+      font-size: var(--text-label);
+      letter-spacing: var(--text-label--letter-spacing);
+      text-transform: uppercase;
+      color: var(--color-graphite);
     }
 
     .pi-row > .pi-num {
