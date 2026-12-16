@@ -1,5 +1,5 @@
 /*
- * Design tokens: plan, Section 5.
+ * Design tokens: plan, Section 5, with the owner's changes noted inline.
  * Tailwind's default colors, fonts, radii and shadows are cleared on purpose, so only
  * these tokens exist as utilities (no stray blue, no rounded-2xl, no drop shadows).
  */
@@ -46,15 +46,20 @@
 }
 
 @theme {
-  /* ---- Color (5.1) ---- */
+  /*
+   * ---- Color ----
+   * Light-first (owner decision, 16 Dec 2026, replacing the plan's dark-first 5.1).
+   * Built from the logo: white, black, amber. Contrast ratios are WCAG 2.2.
+   */
   --color-*: initial;
-  --color-asphalt: #0f0f0e; /* main background, night sections */
-  --color-concrete: #1c1c1a; /* raised surfaces, inputs on dark */
-  --color-paper: #eeeae2; /* day sections, text on dark */
-  --color-graphite: #5e5c57; /* secondary text and rules on light only (2.9:1 on asphalt) */
-  --color-steel: #8c8a84; /* secondary text on dark: 5.6:1 on asphalt, 4.9:1 on concrete */
-  --color-lit: #f0a431; /* the one accent: light, primary button, focus ring. Under 5% of a screen */
+  --color-white: #ffffff; /* main background */
+  --color-fog: #f3f3f3; /* alternate sections, raised surfaces, input backgrounds */
+  --color-ink: #111111; /* text, the black of the logo: 18.9:1 on white */
+  --color-graphite: #5c5c5c; /* secondary text: 6.7:1 on white, 6.0:1 on fog */
+  --color-steel: #8a8a8a; /* borders and non-text UI only (3.4:1 on white), never body text */
+  --color-lit: #f0a431; /* the logo amber: fills only (primary button, lit states). Ink on it 9.1:1 */
   --color-lit-deep: #c9821a; /* primary button hover/pressed only */
+  --color-lit-text: #9a5b00; /* amber for text and focus rings on light: 5.4:1 on white, 4.9:1 on fog */
   --color-transparent: transparent;
   --color-current: currentColor;
 
@@ -64,19 +69,23 @@
   --font-sans: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
-  /* Fluid scale from a 360px to a 1440px viewport. Min and max are in rem so text still scales with zoom. */
+  /*
+   * Fluid scale from a 360px to a 1440px viewport. Min and max are in rem so text still scales
+   * with zoom. Display and h2 sizes are smaller than the plan's (owner feedback, 16 Dec 2026);
+   * to be judged again on the real home page.
+   */
   --text-*: initial;
-  --text-display-xl: clamp(3.5rem, 1.1667rem + 10.3704vw, 10.5rem); /* 56 → 168px */
-  --text-display-xl--line-height: 0.9;
+  --text-display-xl: clamp(3rem, 1.3333rem + 7.4074vw, 8rem); /* 48 → 128px (plan: 56 → 168) */
+  --text-display-xl--line-height: 0.92;
   --text-display-xl--letter-spacing: -0.02em;
   --text-display-xl--font-weight: 800;
 
-  --text-display-l: clamp(2.5rem, 1.3333rem + 5.1852vw, 6rem); /* 40 → 96px */
+  --text-display-l: clamp(2.25rem, 1.5rem + 3.3333vw, 4.5rem); /* 36 → 72px (plan: 40 → 96) */
   --text-display-l--line-height: 0.95;
   --text-display-l--letter-spacing: -0.02em;
   --text-display-l--font-weight: 800;
 
-  --text-h2: clamp(1.75rem, 1.3333rem + 1.8519vw, 3rem); /* 28 → 48px */
+  --text-h2: clamp(1.625rem, 1.3333rem + 1.2963vw, 2.5rem); /* 26 → 40px (plan: 28 → 48) */
   --text-h2--line-height: 1.05;
   --text-h2--letter-spacing: -0.01em;
 
@@ -116,8 +125,8 @@
   --gutter: 24px;
   --page-margin: clamp(20px, 4vw, 64px);
   --section-pad: 72px;
-  --rule-light: var(--color-graphite);
-  --rule-dark: rgb(238 234 226 / 0.14);
+  --rule: rgb(17 17 17 / 0.16); /* 1px hairline on white and fog */
+  --rule-strong: var(--color-ink);
   --display-width: 118%; /* Archivo Expanded for headlines (wdth 112–125) */
 }
 

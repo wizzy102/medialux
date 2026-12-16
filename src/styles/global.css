@@ -5,9 +5,9 @@
 
 @layer base {
   html {
-    color-scheme: dark;
-    background: var(--color-asphalt);
-    color: var(--color-paper);
+    color-scheme: light;
+    background: var(--color-white);
+    color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 100%;
     -webkit-text-size-adjust: 100%;
@@ -25,12 +25,13 @@
 
   ::selection {
     background: var(--color-lit);
-    color: var(--color-asphalt);
+    color: var(--color-ink);
   }
 
-  /* One focus style everywhere: 2px amber ring with a 2px gap (Section 11). */
+  /* One focus style everywhere: 2px amber ring with a 2px gap (Section 11).
+     Dark amber so it keeps 3:1 against white and fog. */
   :focus-visible {
-    outline: 2px solid var(--color-lit);
+    outline: 2px solid var(--color-lit-text);
     outline-offset: 2px;
   }
 
@@ -116,30 +117,24 @@
     text-transform: uppercase;
   }
 
-  /* ---- Surfaces: night is the default, day sections break the rhythm (5.1) ---- */
-  .night {
-    background: var(--color-asphalt);
-    color: var(--color-paper);
-    --rule: var(--rule-dark);
-    --muted: var(--color-steel);
-  }
-
-  .day {
-    background: var(--color-paper);
-    color: var(--color-asphalt);
-    color-scheme: light;
-    --rule: var(--rule-light);
-    --muted: var(--color-graphite);
+  /* ---- Surfaces: white is the default, fog sections break the rhythm ---- */
+  .surface-fog {
+    background: var(--color-fog);
   }
 
   .muted {
-    color: var(--muted, var(--color-steel));
+    color: var(--color-graphite);
   }
 
   /* Hairline rule (5.3) */
   .rule {
     border: 0;
-    border-top: 1px solid var(--rule, var(--rule-dark));
+    border-top: 1px solid var(--rule);
+  }
+
+  .rule-strong {
+    border: 0;
+    border-top: 1px solid var(--rule-strong);
   }
 
   /* ---- Page frame and 12-column grid (5.3) ---- */
