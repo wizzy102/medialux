@@ -185,11 +185,17 @@ const c = fr
 </Base>
 
 <style>
-  @media (min-width: 64rem) {
-    .anatomy-pin {
-      padding-top: 24px;
-      background: var(--color-fog);
-    }
+  /* Scroll-driven assembly (src/scripts/anatomy.ts): the drawing sticks for one screen. */
+  /* A spacer inside the content box: sticky can't move into padding. */
+  .anatomy-pin[data-scrub]::after {
+    content: '';
+    display: block;
+    height: 100svh;
+  }
+
+  .anatomy-pin[data-scrub] > :global(figure) {
+    position: sticky;
+    top: 24px;
   }
 </style>
 

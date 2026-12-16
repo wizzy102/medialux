@@ -1,7 +1,7 @@
 /**
  * Lighthouse CI budgets (plan, Section 11), mobile profile. The build fails if any is exceeded.
  * Lab tests can't measure INP; Total Blocking Time stands in for it.
- * The home page carries the GSAP animations, so its JS budget is 70 KB gzipped; every other
+ * The plan allows the home page 70 KB of JS (gzipped) for its animations; every other
  * page stays at 15 KB. Add new page types to `url`.
  */
 const KB = 1024;

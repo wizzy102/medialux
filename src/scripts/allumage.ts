@@ -1,10 +1,10 @@
 /**
  * « Allumage » (plan 2.3): drawn → printed → lit, in about 3.2 seconds, once per session.
- * Only opacity, transform and stroke-dashoffset are animated.
+ * Web Animations API and one short requestAnimationFrame loop, no library (keeps the main
+ * thread free while the page loads). Only opacity, transform and stroke-dashoffset move.
  */
-import { gsap } from 'gsap';
-
 const SEEN = 'mlx-allumage';
+const EASE = 'cubic-bezier(0.2, 0.7, 0.2, 1)';
 
 export function initAllumage(): void {
   const wall = document.querySelector<HTMLElement>('[data-allumage]');
@@ -13,33 +13,57 @@ export function initAllumage(): void {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const q = <T extends Element>(sel: string) => Array.from(wall.querySelectorAll<T>(sel));
-  const routes = q<SVGPathElement>('[data-route]');
-  const router = wall.querySelector<SVGCircleElement>('[data-router]')!;
-  const wipe = wall.querySelector<SVGRectElement>('.hero-wipe')!;
-  const outline = wall.querySelector<SVGGElement>('.hero-outline')!;
-  const faint = q<SVGPathElement>('.hero-outline-faint path');
-  const halo = (k: string) => wall.querySelector<SVGPathElement>(`[data-halo="${k}"]`)!;
-  const lit = (k: string) => wall.querySelector<SVGPathElement>(`[data-lit="${k}"]`)!;
-  const tags = q<SVGPathElement>('.hero-tagline path');
+  const one = <T extends Element>(sel: string) => wall.querySelector<T>(sel)!;
+  const halo = (k: string) => one<SVGPathElement>(`[data-halo="${k}"]`);
+  const lit = (k: string) => one<SVGPathElement>(`[data-lit="${k}"]`);
   const media = ['l-m', 'l-e', 'l-d', 'l-i', 'l-a'];
   const lux = ['l-l', 'l-u'];
   const xs = ['x-fwd', 'x-back'];
+  /** Animations of the intro, and of the last power-on from the light switch. */
+  const intro: Animation[] = [];
+  let power: Animation[] = [];
+  let settle = () => {};
 
-  /** The power-on beat alone (also used by the light switch). */
-  const powerOn = (tl: gsap.core.Timeline, at: number | string) => {
-    media.forEach((k, i) => tl.to(halo(k), { opacity: 1, duration: 0.18 }, `${at}+=${i * 0.07}`));
+  const fade = (
+    list: Animation[],
+    els: Element[],
+    from: number,
+    to: number,
+    delay: number,
+    duration: number,
+  ) => {
+    for (const el of els) {
+      list.push(
+        el.animate([{ opacity: from }, { opacity: to }], {
+          delay,
+          duration,
+          easing: EASE,
+          fill: 'both',
+        }),
+      );
+    }
+  };
+
+  /** The power-on beat alone (also used by the light switch). Times in ms from `at`. */
+  const powerOn = (list: Animation[], at: number) => {
+    media.forEach((k, i) => fade(list, [halo(k)], 0, 1, at + i * 70, 180));
     // The i-dot catches for two frames before staying on: the only flicker on the site.
-    tl.to([lit('l-i-dot'), halo('l-i-dot')], { opacity: 1, duration: 0.03 }, `${at}+=0.2`)
-      .to([lit('l-i-dot'), halo('l-i-dot')], { opacity: 0.15, duration: 0.03 })
-      .to([lit('l-i-dot'), halo('l-i-dot')], { opacity: 1, duration: 0.05 });
-    tl.to(
-      [...lux.map(lit), ...lux.map(halo)],
-      { opacity: 1, duration: 0.25 },
-      `${at}+=${media.length * 0.07 + 0.1}`,
-    );
+    for (const el of [lit('l-i-dot'), halo('l-i-dot')]) {
+      list.push(
+        el.animate(
+          [
+            { opacity: 0, offset: 0 },
+            { opacity: 1, offset: 0.27 },
+            { opacity: 0.15, offset: 0.55 },
+            { opacity: 1, offset: 1 },
+          ],
+          { delay: at + 200, duration: 110, fill: 'both' },
+        ),
+      );
+    }
+    fade(list, [...lux.map(lit), ...lux.map(halo)], 0, 1, at + media.length * 70 + 100, 250);
     // The X snaps on last, like the main switch.
-    tl.to([...xs.map(lit), ...xs.map(halo)], { opacity: 1, duration: 0.06 }, `${at}+=0.85`);
-    return tl;
+    fade(list, [...xs.map(lit), ...xs.map(halo)], 0, 1, at + 850, 60);
   };
 
   // ---- Light switch ----
@@ -47,18 +71,11 @@ export function initAllumage(): void {
   button?.addEventListener('click', () => {
     const on = button.getAttribute('aria-pressed') !== 'true';
     button.setAttribute('aria-pressed', String(on));
-    if (!on) {
-      wall.dataset.lights = 'off';
-      return;
-    }
-    wall.dataset.lights = 'on';
-    if (reduced) return;
-    const parts = [
-      ...media.map(halo),
-      ...[...lux, ...xs, 'l-i-dot'].flatMap((k) => [lit(k), halo(k)]),
-    ];
-    gsap.set(parts, { opacity: 0 });
-    powerOn(gsap.timeline(), 0);
+    settle();
+    wall.dataset.lights = on ? 'on' : 'off';
+    for (const a of power) a.cancel();
+    power = [];
+    if (on && !reduced) powerOn(power, 0);
   });
 
   // ---- Breathing halo pauses off screen ----
@@ -75,53 +92,86 @@ export function initAllumage(): void {
     /* private mode: it just plays again */
   }
 
-  // Take over the start state from the CSS class with inline styles, then drop the class.
-  gsap.set(faint, { strokeOpacity: 0.15 });
-  gsap.set(routes, { strokeDashoffset: 1, opacity: 1 });
-  gsap.set(wipe, { scaleX: 0, transformOrigin: '0% 50%' });
-  gsap.set([...q('.hero-face-lit path'), ...q('.hero-halo path'), ...tags], { opacity: 0 });
-  html.classList.remove('intro-pending');
-
+  const routes = q<SVGPathElement>('[data-route]');
+  const faint = q<SVGPathElement>('.hero-outline-faint path');
+  const outline = one<SVGGElement>('.hero-outline');
+  const router = one<SVGCircleElement>('[data-router]');
+  const wipe = one<SVGRectElement>('.hero-wipe');
+  const tags = q<SVGPathElement>('.hero-tagline path');
   const lengths = routes.map((r) => r.getTotalLength());
   const total = lengths.reduce((a, b) => a + b, 0);
   const starts = lengths.map((_, i) => lengths.slice(0, i).reduce((a, b) => a + b, 0));
-  const pen = { s: 0 };
 
-  const tl = gsap.timeline({ delay: 0.2 });
+  // Take over the start state from the CSS class with inline styles, then drop the class.
+  for (const r of routes) {
+    r.style.opacity = '1';
+    r.style.strokeDashoffset = '1';
+  }
+  for (const f of faint) f.style.strokeOpacity = '0.15';
+  for (const el of [
+    ...q<SVGElement>('.hero-face-lit path'),
+    ...q<SVGElement>('.hero-halo path'),
+    ...tags,
+  ]) {
+    el.style.opacity = '0';
+  }
+  wipe.style.transform = 'scaleX(0)';
+  html.classList.remove('intro-pending');
+  for (const el of [
+    ...q<SVGElement>('.hero-face-lit path'),
+    ...q<SVGElement>('.hero-halo path'),
+    ...tags,
+  ]) {
+    el.style.opacity = '';
+  }
 
-  // 0.2–1.1 Graphisme: the router traces every letter at constant speed.
-  tl.set(router, { opacity: 1 });
-  tl.to(pen, {
-    s: total,
-    duration: 0.9,
-    ease: 'none',
-    onUpdate() {
-      routes.forEach((r, i) => {
-        const local = Math.min(Math.max((pen.s - starts[i]!) / lengths[i]!, 0), 1);
-        r.style.strokeDashoffset = String(1 - local);
-        if (local > 0 && local < 1) {
-          const pt = r.getPointAtLength(local * lengths[i]!);
-          router.setAttribute('cx', String(pt.x));
-          router.setAttribute('cy', String(pt.y));
-        }
-      });
-    },
-  });
-  tl.to(router, { opacity: 0, duration: 0.1 });
-
-  // 1.1–1.6 Impression: the faces go on with a hard-edged wipe.
-  tl.to(wipe, { scaleX: 1, duration: 0.5, ease: 'power1.inOut' }, 1.1);
-  tl.to([outline, ...faint], { opacity: 0, duration: 0.3 }, 1.5);
-
-  // 1.6–2.6 Signalisation: power on.
-  powerOn(tl, 1.6);
-
-  // 2.9–3.2 Settle: the tagline, word by word.
-  tl.to(tags, { opacity: 1, duration: 0.2, stagger: 0.08 }, 2.9);
-
-  // The intro is skippable by just scrolling.
-  const skip = () => {
-    if (tl.progress() < 1) tl.progress(1);
+  // 0.2–1.1 s Graphisme: the router traces every letter at constant speed.
+  const T0 = 200;
+  const DRAW = 900;
+  let raf = 0;
+  let begin = 0;
+  const draw = (now: number) => {
+    begin ||= now;
+    const s = Math.min(Math.max((now - begin - T0) / DRAW, 0), 1) * total;
+    routes.forEach((r, i) => {
+      const local = Math.min(Math.max((s - starts[i]!) / lengths[i]!, 0), 1);
+      r.style.strokeDashoffset = String(1 - local);
+      if (local > 0 && local < 1) {
+        const pt = r.getPointAtLength(local * lengths[i]!);
+        router.setAttribute('cx', String(pt.x));
+        router.setAttribute('cy', String(pt.y));
+      }
+    });
+    router.style.opacity = s > 0 && s < total ? '1' : '0';
+    if (s < total) raf = requestAnimationFrame(draw);
   };
-  addEventListener('scroll', skip, { once: true, passive: true });
+  raf = requestAnimationFrame(draw);
+
+  // 1.1–1.6 s Impression: the faces go on with a hard-edged wipe.
+  intro.push(
+    wipe.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], {
+      delay: 1100,
+      duration: 500,
+      easing: 'ease-in-out',
+      fill: 'both',
+    }),
+  );
+  fade(intro, [outline, ...faint], 1, 0, 1500, 300);
+
+  // 1.6–2.6 s Signalisation: power on.  2.9–3.2 s: the tagline, word by word.
+  powerOn(intro, 1600);
+  tags.forEach((t, i) => fade(intro, [t], 0, 1, 2900 + i * 80, 200));
+
+  // End state = the CSS defaults: drop every inline style and intro animation.
+  let settled = false;
+  settle = () => {
+    if (settled) return;
+    settled = true;
+    cancelAnimationFrame(raf);
+    for (const a of intro) a.cancel();
+    for (const el of [...routes, ...faint, outline, router, wipe]) el.removeAttribute('style');
+  };
+  setTimeout(settle, 3500);
+  // The intro is skippable by just scrolling.
+  addEventListener('scroll', settle, { once: true, passive: true });
 }
