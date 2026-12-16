@@ -27,7 +27,7 @@ const text =
 const quoteHref = Astro.props.quoteHref ?? pathFor('quote', lang);
 ---
 
-<section class="section surface-fog" aria-labelledby="cta-title">
+<section class="section defer-render surface-fog" aria-labelledby="cta-title">
   <div class="frame">
     <div class="grid-12 items-end">
       <h2 id="cta-title" class="display-l col-span-12 lg:col-span-8">

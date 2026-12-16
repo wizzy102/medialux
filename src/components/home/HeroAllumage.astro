@@ -230,6 +230,11 @@ const copy = {
     overflow: visible;
   }
 
+  /* The sign is positioned too, so it paints above the absolutely positioned halo. */
+  .hero-stage .hero-sign {
+    position: relative;
+  }
+
   .hero-stage .hero-halo {
     position: absolute;
     inset: 0;

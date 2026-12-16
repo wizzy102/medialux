@@ -404,3 +404,12 @@
     font-family: var(--font-mono);
   }
 }
+
+@layer components {
+  /* Below-the-fold blocks: the browser skips their style, layout and paint until they come
+     near the screen, so the first render stays short on slow phones (Total Blocking Time). */
+  .defer-render {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 900px;
+  }
+}
