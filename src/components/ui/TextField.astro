@@ -1,0 +1,70 @@
+---
+/**
+ * Labelled text input or textarea with optional help and error text.
+ * Help and error are linked to the field with aria-describedby (Section 11).
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = {
+  id: string;
+  label: string;
+  multiline?: boolean;
+  help?: string;
+  error?: string;
+  optionalLabel?: string;
+  errorTag?: string;
+} & Omit<HTMLAttributes<'input'>, 'id'>;
+
+const {
+  id,
+  label,
+  multiline = false,
+  help,
+  error,
+  optionalLabel,
+  errorTag = 'Erreur',
+  required,
+  ...rest
+} = Astro.props;
+
+const helpId = help ? `${id}-help` : undefined;
+const errorId = error ? `${id}-error` : undefined;
+const describedBy = [errorId, helpId].filter(Boolean).join(' ') || undefined;
+---
+
+<div class="field">
+  <label for={id} class="field-label">
+    {label}
+    {!required && optionalLabel && <span class="field-optional"> ({optionalLabel})</span>}
+  </label>
+  {multiline ? (
+    <textarea
+      id={id}
+      class="input"
+      required={required}
+      aria-invalid={error ? 'true' : undefined}
+      aria-describedby={describedBy}
+      {...(rest as HTMLAttributes<'textarea'>)}
+    />
+  ) : (
+    <input
+      id={id}
+      class="input"
+      required={required}
+      aria-invalid={error ? 'true' : undefined}
+      aria-describedby={describedBy}
+      {...rest}
+    />
+  )}
+  {error && (
+    <p id={errorId} class="field-error">
+      <span class="field-error-tag">{errorTag}</span>
+      {error}
+    </p>
+  )}
+  {help && (
+    <p id={helpId} class="field-help">
+      {help}
+    </p>
+  )}
+</div>

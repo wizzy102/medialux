@@ -1,0 +1,254 @@
+---
+/**
+ * Styleguide section: every UI component in each of its states.
+ * Hover, pressed and focus are shown statically with data-state (see components.css).
+ * All French labels are DRAFT(fr), taken from the plan (5.4, 7.2, Section 10); copywriter reviews.
+ */
+import Button from '../ui/Button.astro';
+import Chip from '../ui/Chip.astro';
+import ChoiceGroup from '../ui/ChoiceGroup.astro';
+import SelectField from '../ui/SelectField.astro';
+import TextField from '../ui/TextField.astro';
+
+interface Props {
+  number: string;
+}
+
+const { number } = Astro.props;
+
+const states = ['default', 'hover', 'active', 'focus'] as const;
+const stateName = {
+  default: 'Default',
+  hover: 'Hover',
+  active: 'Pressed',
+  focus: 'Keyboard focus',
+};
+const ds = (s: (typeof states)[number]) => (s === 'default' ? undefined : s);
+
+// DRAFT(fr)
+const nav = [
+  { n: '01', label: 'Réalisations', current: true },
+  { n: '02', label: 'Enseignes' },
+  { n: '03', label: 'Atelier' },
+  { n: '04', label: 'Contact' },
+];
+
+// DRAFT(fr): filter chips for the project index (7.2)
+const chips = [
+  { label: 'Tout', pressed: false },
+  { label: 'Lettres lumineuses', pressed: true },
+  { label: 'Logos DEL', pressed: false },
+  { label: 'Façades', pressed: false },
+  { label: 'Néons', pressed: false },
+];
+---
+
+<section id="components" class="section surface-fog" aria-labelledby="components-h">
+  <div class="frame">
+    <div class="grid-12 items-end">
+      <p class="label muted col-span-12 md:col-span-3">{number}</p>
+      <h2 id="components-h" class="h2 col-span-12 md:col-span-9">
+        Components
+      </h2>
+    </div>
+    <hr class="rule-strong mt-6" />
+    <p class="mt-6">
+      Hover, pressed and focus are frozen here so they can be compared. The live versions on this
+      page react normally: try the Tab key to see the focus ring.
+    </p>
+
+    <!-- Primary button -->
+    <div class="grid-12 border-b border-[var(--rule)] py-10">
+      <div class="col-span-12 md:col-span-3">
+        <h3 class="label">Primary button</h3>
+        <p class="label muted mt-1">Amber fill · 52px · the only filled button</p>
+      </div>
+      <ul class="col-span-12 flex flex-wrap gap-x-8 gap-y-6 md:col-span-9">
+        {states.map((s) => (
+          <li>
+            <Button data-state={ds(s)} tabindex={s === 'default' ? undefined : -1}>
+              Demander une soumission
+            </Button>
+            <p class="label muted mt-3">{stateName[s]}</p>
+          </li>
+        ))}
+        <li>
+          <Button disabled>Demander une soumission</Button>
+          <p class="label muted mt-3">Disabled</p>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Secondary link -->
+    <div class="grid-12 border-b border-[var(--rule)] py-10">
+      <div class="col-span-12 md:col-span-3">
+        <h3 class="label">Secondary link</h3>
+        <p class="label muted mt-1">Underline thickens on hover · no outline buttons</p>
+      </div>
+      <ul class="col-span-12 flex flex-wrap gap-x-10 gap-y-6 md:col-span-9">
+        {states.map((s) => (
+          <li>
+            <Button
+              variant="secondary"
+              href="#components"
+              data-state={ds(s)}
+              tabindex={s === 'default' ? undefined : -1}
+            >
+              Voir le projet
+            </Button>
+            <p class="label muted mt-1">{stateName[s]}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <!-- Inline text link -->
+    <div class="grid-12 border-b border-[var(--rule)] py-10">
+      <div class="col-span-12 md:col-span-3">
+        <h3 class="label">Text link</h3>
+        <p class="label muted mt-1">Inside body text</p>
+      </div>
+      <p class="col-span-12 md:col-span-9">
+        Les exigences de la <a href="#components">Loi 96 pour les enseignes</a> s’appliquent depuis
+        le 1<sup>er</sup> juin 2025. Survolez le lien : le soulignement s’épaissit.
+      </p>
+    </div>
+
+    <!-- Navigation -->
+    <div class="grid-12 border-b border-[var(--rule)] py-10">
+      <div class="col-span-12 md:col-span-3">
+        <h3 class="label">Navigation links</h3>
+        <p class="label muted mt-1">Mono with index numbers · current page underlined</p>
+      </div>
+      <nav class="col-span-12 md:col-span-9" aria-label="Navigation example">
+        <ul class="flex flex-wrap gap-x-8">
+          {nav.map((item) => (
+            <li>
+              <a
+                href="#components"
+                class="nav-link"
+                aria-current={item.current ? 'page' : undefined}
+              >
+                <span class="nav-num">{item.n}</span>
+                {item.label}
+              </a>
+            </li>
+          ))}
+          <li>
+            <Button href="#components">Soumission</Button>
+          </li>
+        </ul>
+      </nav>
+    </div>
+
+    <!-- Chips -->
+    <div class="grid-12 border-b border-[var(--rule)] py-10">
+      <div class="col-span-12 md:col-span-3">
+        <h3 class="label">Filter chips</h3>
+        <p class="label muted mt-1">Square · black when selected</p>
+      </div>
+      <div class="col-span-12 md:col-span-9">
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Type d’enseigne">
+          {chips.map((c) => (
+            <Chip pressed={c.pressed}>{c.label}</Chip>
+          ))}
+        </div>
+        <ul class="mt-8 flex flex-wrap gap-x-6 gap-y-4">
+          <li>
+            <Chip data-state="hover" tabindex={-1}>
+              Façades
+            </Chip>
+            <p class="label muted mt-2">Hover</p>
+          </li>
+          <li>
+            <Chip data-state="focus" tabindex={-1}>
+              Façades
+            </Chip>
+            <p class="label muted mt-2">Keyboard focus</p>
+          </li>
+          <li>
+            <Chip pressed>Façades</Chip>
+            <p class="label muted mt-2">Selected</p>
+          </li>
+          <li>
+            <Chip disabled>Pylônes</Chip>
+            <p class="label muted mt-2">Disabled</p>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Form fields -->
+    <div class="grid-12 py-10">
+      <div class="col-span-12 md:col-span-3">
+        <h3 class="label">Form fields</h3>
+        <p class="label muted mt-1">Label above · help and errors in words</p>
+      </div>
+      <div class="col-span-12 grid gap-10 md:col-span-9 lg:grid-cols-2">
+        <TextField
+          id="sg-business"
+          label="Nom de l’entreprise"
+          autocomplete="organization"
+          required
+        />
+        <TextField
+          id="sg-hover"
+          label="Ville"
+          autocomplete="address-level2"
+          placeholder="Laval"
+          data-state="hover"
+          required
+        />
+        <TextField
+          id="sg-phone"
+          label="Téléphone"
+          type="tel"
+          autocomplete="tel"
+          value="514 917"
+          error="Entrez un numéro à 10 chiffres."
+          help="Format : 514 917 4723"
+          required
+        />
+        <TextField
+          id="sg-width"
+          label="Largeur approximative de l’enseigne"
+          optionalLabel="facultatif"
+          help="Si vous la connaissez, en mètres."
+        />
+        <SelectField
+          id="sg-timing"
+          label="Date d’installation souhaitée"
+          options={[
+            { value: 'month', label: 'D’ici un mois' },
+            { value: '1-3', label: 'Dans 1 à 3 mois' },
+            { value: 'exploring', label: 'Je m’informe' },
+          ]}
+        />
+        <TextField id="sg-disabled" label="Champ désactivé" value="Non modifiable" disabled />
+        <div class="lg:col-span-2">
+          <TextField id="sg-message" label="Message" optionalLabel="facultatif" multiline />
+        </div>
+        <ChoiceGroup
+          name="sg-landlord"
+          legend="Le propriétaire a-t-il approuvé l’enseigne?"
+          options={[
+            { value: 'yes', label: 'Oui' },
+            { value: 'not-yet', label: 'Pas encore', checked: true },
+            { value: 'unsure', label: 'Je ne sais pas' },
+          ]}
+        />
+        <ChoiceGroup
+          name="sg-also"
+          type="checkbox"
+          legend="J’ai aussi besoin de"
+          options={[
+            { value: 'logo', label: 'Un logo ou un nouveau design', checked: true },
+            { value: 'bill96', label: 'Une vérification Loi 96 de mon enseigne actuelle' },
+            { value: 'wrap', label: 'Lettrage de véhicule ou vinyle de vitrine' },
+            { value: 'none', label: 'Option désactivée', disabled: true },
+          ]}
+        />
+      </div>
+    </div>
+  </div>
+</section>

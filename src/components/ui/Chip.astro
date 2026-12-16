@@ -1,0 +1,12 @@
+---
+/** Filter chip: a toggle button (aria-pressed) used by the project index filters. */
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = { pressed?: boolean } & HTMLAttributes<'button'>;
+
+const { pressed = false, ...rest } = Astro.props;
+---
+
+<button type="button" class="chip" aria-pressed={pressed ? 'true' : 'false'} {...rest}>
+  <slot />
+</button>

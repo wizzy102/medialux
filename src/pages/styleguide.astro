@@ -6,6 +6,7 @@
 import Base from '../layouts/Base.astro';
 import { contrast } from '../lib/contrast';
 import { colorTokens, textTokens } from '../lib/tokens';
+import Components from '../components/dev/StyleguideComponents.astro';
 
 const white = colorTokens.find((c) => c.name === 'white')!.value;
 const fog = colorTokens.find((c) => c.name === 'fog')!.value;
@@ -69,6 +70,7 @@ const sections = [
   { id: 'spacing', title: 'Spacing' },
   { id: 'grid', title: 'Grid' },
   { id: 'surfaces', title: 'Surfaces and rules' },
+  { id: 'components', title: 'Components' },
 ];
 const num = (i: number) => String(i + 1).padStart(2, '0');
 ---
@@ -351,5 +353,6 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
         </div>
       </div>
     </section>
+    <Components number={num(5)} />
   </main>
 </Base>

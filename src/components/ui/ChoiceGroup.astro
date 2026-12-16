@@ -1,0 +1,37 @@
+---
+/** A group of checkboxes or radios in a fieldset with a legend. */
+interface Option {
+  value: string;
+  label: string;
+  checked?: boolean;
+  disabled?: boolean;
+}
+
+interface Props {
+  name: string;
+  legend: string;
+  type?: 'checkbox' | 'radio';
+  options: Option[];
+  help?: string;
+}
+
+const { name, legend, type = 'radio', options, help } = Astro.props;
+const helpId = help ? `${name}-help` : undefined;
+---
+
+<fieldset class="fieldset" aria-describedby={helpId}>
+  <legend class="field-label">{legend}</legend>
+  {help && (
+    <p id={helpId} class="field-help">
+      {help}
+    </p>
+  )}
+  <div class="mt-1">
+    {options.map((o) => (
+      <label class="choice">
+        <input type={type} name={name} value={o.value} checked={o.checked} disabled={o.disabled} />
+        <span>{o.label}</span>
+      </label>
+    ))}
+  </div>
+</fieldset>

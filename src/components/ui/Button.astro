@@ -1,0 +1,41 @@
+---
+/**
+ * Primary button (amber, the only filled button) or secondary text link (5.4).
+ * Renders <a> when given href, otherwise <button>.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = {
+  variant?: 'primary' | 'secondary';
+  href?: string;
+  type?: 'button' | 'submit' | 'reset';
+  disabled?: boolean;
+  class?: string;
+} & Omit<HTMLAttributes<'button'>, 'type' | 'disabled' | 'class'> &
+  Omit<HTMLAttributes<'a'>, 'href' | 'class' | 'type'>;
+
+const {
+  variant = 'primary',
+  href,
+  type = 'button',
+  disabled = false,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const cls = [variant === 'primary' ? 'btn btn-primary' : 'link', className];
+---
+
+{href && !disabled ? (
+  <a href={href} class:list={cls} {...rest}>
+    <slot />
+  </a>
+) : href ? (
+  <a role="link" aria-disabled="true" class:list={cls} {...rest}>
+    <slot />
+  </a>
+) : (
+  <button type={type} disabled={disabled} class:list={cls} {...rest}>
+    <slot />
+  </button>
+)}

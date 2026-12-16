@@ -1,0 +1,30 @@
+---
+/** Labelled native <select> with optional help text. */
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = {
+  id: string;
+  label: string;
+  options: { value: string; label: string }[];
+  help?: string;
+} & Omit<HTMLAttributes<'select'>, 'id'>;
+
+const { id, label, options, help, ...rest } = Astro.props;
+const helpId = help ? `${id}-help` : undefined;
+---
+
+<div class="field">
+  <label for={id} class="field-label">
+    {label}
+  </label>
+  <select id={id} class="input" aria-describedby={helpId} {...rest}>
+    {options.map((o) => (
+      <option value={o.value}>{o.label}</option>
+    ))}
+  </select>
+  {help && (
+    <p id={helpId} class="field-help">
+      {help}
+    </p>
+  )}
+</div>
