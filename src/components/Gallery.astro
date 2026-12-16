@@ -35,12 +35,8 @@ const kindLabel: Record<string, { fr: string; en: string }> = {
   <ul class="grid-12 gap-y-10">
     {photos.map((ph, i) => (
       <li class:list={['col-span-12', photos.length > 1 ? 'md:col-span-6' : 'lg:col-span-8']}>
-        <button
-          type="button"
-          class="gallery-open"
-          data-index={i}
-          aria-label={`${L.open} : ${ph.alt[lang]}`}
-        >
+        <button type="button" class="gallery-open" data-index={i}>
+          <span class="sr-only">{L.open} : </span>
           <Photo
             lang={lang}
             alt={ph.alt[lang]}

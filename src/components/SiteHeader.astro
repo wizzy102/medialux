@@ -55,9 +55,9 @@ const isCurrent = (key: RouteKey) => {
         class="lang-switch"
         lang={other === 'fr' ? 'fr-CA' : 'en-CA'}
         hreflang={other === 'fr' ? 'fr-CA' : 'en-CA'}
-        aria-label={u.nav.langSwitchLabel}
       >
         {other.toUpperCase()}
+        <span class="sr-only"> · {u.nav.langSwitchLabel}</span>
       </a>
       <a href={pathFor('quote', lang)} class="btn btn-primary">
         {u.nav.quote}
@@ -70,9 +70,9 @@ const isCurrent = (key: RouteKey) => {
         class="lang-switch"
         lang={other === 'fr' ? 'fr-CA' : 'en-CA'}
         hreflang={other === 'fr' ? 'fr-CA' : 'en-CA'}
-        aria-label={u.nav.langSwitchLabel}
       >
         {other.toUpperCase()}
+        <span class="sr-only"> · {u.nav.langSwitchLabel}</span>
       </a>
       <button
         type="button"

@@ -205,13 +205,7 @@ const msgs = {
         </span>
         <span class="h2 block">{steps[0]}</span>
       </legend>
-      <div
-        class="mt-8"
-        data-group="signType"
-        role="radiogroup"
-        aria-label={steps[0]}
-        aria-required="true"
-      >
+      <div class="mt-8" data-group="signType">
         <div class="type-grid">
           {types.map((tp) => (
             <label class="type-card">
