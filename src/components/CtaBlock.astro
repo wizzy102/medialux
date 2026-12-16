@@ -1,0 +1,45 @@
+---
+/** Closing call to action (7.1 §8): send a photo of your storefront. */
+import { site } from '../data/site';
+import { pathFor, type Lang } from '../i18n/routes';
+import { t } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  title?: string;
+  text?: string;
+  quoteHref?: string;
+}
+
+const { lang } = Astro.props;
+const u = t(lang);
+// DRAFT(fr)
+const title =
+  Astro.props.title ??
+  (lang === 'fr'
+    ? 'Envoyez-nous une photo de votre façade.'
+    : 'Send us a photo of your storefront.');
+const text =
+  Astro.props.text ??
+  (lang === 'fr'
+    ? 'Nous vous revenons avec un design et un prix.'
+    : 'We’ll come back with a design and a price.');
+const quoteHref = Astro.props.quoteHref ?? pathFor('quote', lang);
+---
+
+<section class="section surface-fog" aria-labelledby="cta-title">
+  <div class="frame">
+    <div class="grid-12 items-end">
+      <h2 id="cta-title" class="display-l col-span-12 lg:col-span-8">{title}</h2>
+      <div class="col-span-12 lg:col-span-4">
+        <p>{text}</p>
+        <div class="mt-6 flex flex-wrap items-center gap-6">
+          <a href={quoteHref} class="btn btn-primary">{u.getQuote}</a>
+          <a href={`tel:${site.phone.tel}`} class="link" data-track="phone_click">
+            {site.phone.display}
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

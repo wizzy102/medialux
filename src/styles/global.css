@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import './tokens.css';
 @import './components.css';
+@import './site.css';
 
 /* ---- Base ---- */
 
@@ -156,4 +157,9 @@
   .section {
     padding-block: var(--section-pad);
   }
+}
+
+/* The skip link moves focus to <main>; it needs no ring of its own. */
+main:focus {
+  outline: none;
 }

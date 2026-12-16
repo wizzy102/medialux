@@ -1,0 +1,26 @@
+# Source: the current medialux.ca home page (photo of the lit logo indoors).
+# Still to confirm with Medialux: city, year, lighting type, materials, size, client permission.
+title: LSDE
+client: Lakeshore Diabète & Endocrinologie
+city: null
+province: QC
+signTypes: [led-logo]
+illumination: null
+year: null
+featured: true
+order: 2
+summary:
+  fr: Un logo lumineux en relief pour l’accueil d’une clinique de diabète et d’endocrinologie.
+  en: A lit dimensional logo for the reception of a diabetes and endocrinology clinic.
+story:
+  fr:
+    - Pour la clinique Lakeshore Diabète & Endocrinologie, Medialux a réalisé un logo lumineux en relief installé à l’intérieur.
+  en:
+    - For the Lakeshore Diabète & Endocrinologie clinic, Medialux made a lit dimensional logo installed indoors.
+photos:
+  - kind: detail
+    alt:
+      fr: Logo lumineux en relief de LSDE, à l’intérieur de la clinique
+      en: LSDE lit dimensional logo inside the clinic
+status: draft
+clientPermission: pending

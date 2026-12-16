@@ -1,0 +1,63 @@
+---
+/** The four steps (7.1 §6). Durations are not confirmed yet, so they show as "à confirmer". */
+import Todo from './ui/Todo.astro';
+import type { Lang } from '../i18n/routes';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+
+// DRAFT(fr)
+const steps = {
+  fr: [
+    {
+      title: 'Visite et mesures',
+      text: 'Nous venons voir la façade, prendre les mesures et comprendre ce que le propriétaire et la ville permettent.',
+    },
+    {
+      title: 'Design et dessins de permis',
+      text: 'Notre studio dessine l’enseigne et prépare les dessins à soumettre au propriétaire et à la municipalité.',
+    },
+    {
+      title: 'Fabrication',
+      text: 'Les lettres, les logos et les panneaux sont découpés, pliés, câblés et peints dans notre atelier.',
+    },
+    {
+      title: 'Installation',
+      text: 'Notre équipe installe l’enseigne et la met sous tension.',
+    },
+  ],
+  en: [
+    {
+      title: 'Site visit and measurements',
+      text: 'We come to see the façade, take measurements and find out what the landlord and the city allow.',
+    },
+    {
+      title: 'Design and permit drawings',
+      text: 'Our studio designs the sign and prepares the drawings for the landlord and the city.',
+    },
+    {
+      title: 'Fabrication',
+      text: 'Letters, logos and panels are cut, bent, wired and painted in our shop.',
+    },
+    { title: 'Installation', text: 'Our crew installs the sign and powers it on.' },
+  ],
+}[lang];
+---
+
+<ol class="grid-12 gap-y-10">
+  {
+    steps.map((s, i) => (
+      <li class="col-span-12 border-t border-ink pt-5 sm:col-span-6 lg:col-span-3">
+        <p class="label muted">{String(i + 1).padStart(2, '0')}</p>
+        <h3 class="h3 mt-3">{s.title}</h3>
+        <p class="mt-3 text-[0.9375rem]">{s.text}</p>
+        <p class="mt-4">
+          <Todo lang={lang} what={lang === 'fr' ? 'durée habituelle' : 'usual duration'} />
+        </p>
+      </li>
+    ))
+  }
+</ol>

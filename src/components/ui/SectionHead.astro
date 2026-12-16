@@ -1,0 +1,23 @@
+---
+/** Section opener: mono index number, heading, and a strong rule below. */
+interface Props {
+  number?: string;
+  title: string;
+  id?: string;
+  level?: 'h2' | 'h1';
+  size?: 'h2' | 'display-l';
+}
+
+const { number, title, id, level = 'h2', size = 'h2' } = Astro.props;
+const Tag = level;
+---
+
+<div class="section-head">
+  <div class="grid-12 items-end">
+    <p class="label muted col-span-12 md:col-span-3" aria-hidden={number ? undefined : 'true'}>
+      {number}
+    </p>
+    <Tag id={id} class:list={[size, 'col-span-12 md:col-span-9']}>{title}</Tag>
+  </div>
+  <hr class="rule-strong mt-6" />
+</div>

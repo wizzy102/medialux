@@ -1,0 +1,46 @@
+---
+/**
+ * The Medialux logo as inline SVG, built from scripts/build-logo.py.
+ * - variant "full": letters, mark, tagline and (R)
+ * - variant "compact": no tagline and no (R), for the header
+ * Colours follow CSS: --logo-ink (media + mark), --logo-amber (lux, i-dot, x, tagline).
+ */
+import { LOGO_VIEWBOX, logoPaths as p } from './paths';
+
+interface Props {
+  variant?: 'full' | 'compact';
+  class?: string;
+  title?: string;
+}
+
+const { variant = 'full', class: className, title = 'Medialux' } = Astro.props;
+const full = variant === 'full';
+// The compact logo crops off the tagline band.
+const viewBox = full ? LOGO_VIEWBOX : '0 10 940 180';
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox={viewBox}
+  class:list={['logo', className]}
+  role="img"
+  aria-label={title}
+>
+  <g fill="var(--logo-ink, #111111)">
+    <path d={p['l-m']}></path>
+    <path d={p['l-e']}></path>
+    <path d={p['l-d']}></path>
+    <path d={p['l-i']}></path>
+    <path d={p['l-a']}></path>
+    <path d={p.kufic}></path>
+    {full && <path d={p.reg} />}
+  </g>
+  <g fill="var(--logo-amber, #F0A431)">
+    <path d={p['l-i-dot']}></path>
+    <path d={p['l-l']}></path>
+    <path d={p['l-u']}></path>
+    <path d={p['x-back']}></path>
+    <path d={p['x-fwd']}></path>
+    {full && <path d={p.tagline} />}
+  </g>
+</svg>

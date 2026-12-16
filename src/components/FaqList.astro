@@ -1,0 +1,30 @@
+---
+/** FAQ as native <details> (no JS). Also emits FAQPage JSON-LD when `schema` is set. */
+interface Props {
+  items: { q: string; a: string }[];
+  schema?: boolean;
+}
+
+const { items, schema = true } = Astro.props;
+const json = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: items.map((i) => ({
+    '@type': 'Question',
+    name: i.q,
+    acceptedAnswer: { '@type': 'Answer', text: i.a },
+  })),
+};
+---
+
+<div class="border-t border-ink">
+  {
+    items.map((i) => (
+      <details class="faq-item">
+        <summary>{i.q}</summary>
+        <p class="faq-answer">{i.a}</p>
+      </details>
+    ))
+  }
+</div>
+{schema && <script type="application/ld+json" set:html={JSON.stringify(json)} is:inline />}

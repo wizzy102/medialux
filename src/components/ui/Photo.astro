@@ -1,0 +1,67 @@
+---
+/**
+ * A project or shop photo. Until real photos arrive this renders a clearly labelled
+ * placeholder frame, drawn like a shop-drawing view, never a stock or generated image.
+ */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import type { Lang } from '../../i18n/routes';
+import { t } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  alt: string;
+  /** What the photo will show, printed on the placeholder: "Façade de nuit, vue de face" */
+  caption?: string;
+  src?: ImageMetadata | undefined;
+  ratio?: '16/9' | '3/2' | '4/3' | '4/5' | '1/1' | '21/9';
+  sizes?: string;
+  priority?: boolean;
+  tone?: 'day' | 'night' | 'shop';
+  class?: string;
+}
+
+const {
+  lang,
+  alt,
+  caption,
+  src,
+  ratio = '3/2',
+  sizes = '100vw',
+  priority = false,
+  tone = 'day',
+  class: className,
+} = Astro.props;
+---
+
+{
+  src ? (
+    <Image
+      src={src}
+      alt={alt}
+      sizes={sizes}
+      widths={[480, 800, 1200, 1600, 2400]}
+      formats={['avif', 'webp']}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : 'auto'}
+      class:list={['photo', className]}
+      style={`aspect-ratio: ${ratio}`}
+    />
+  ) : (
+    <div
+      class:list={['photo photo-placeholder', `photo-${tone}`, className]}
+      style={`aspect-ratio: ${ratio}`}
+      role="img"
+      aria-label={`${t(lang).photoToCome} : ${alt}`}
+    >
+      <svg class="photo-lines" preserveAspectRatio="none" viewBox="0 0 100 100" aria-hidden="true">
+        <line x1="0" y1="0" x2="100" y2="100" />
+        <line x1="100" y1="0" x2="0" y2="100" />
+      </svg>
+      <span class="photo-label">
+        <span class="label">{t(lang).photoToCome}</span>
+        {caption && <span class="photo-caption">{caption}</span>}
+      </span>
+    </div>
+  )
+}

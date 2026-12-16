@@ -1,0 +1,107 @@
+---
+/**
+ * Day / Night switch (2.2): the same sign in daylight and lit at night.
+ * Two stacked images and a two-state toggle labelled "Jour" / "Nuit" (not an icon).
+ * Short crossfade; instant with reduced motion. Without JS both states stay reachable
+ * because the night photo shows by default.
+ */
+import Photo from './ui/Photo.astro';
+import type { ImageMetadata } from 'astro';
+import type { Lang } from '../i18n/routes';
+import { t } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  day: { alt: string; src?: ImageMetadata | undefined };
+  night: { alt: string; src?: ImageMetadata | undefined };
+  ratio?: '16/9' | '3/2' | '21/9';
+  priority?: boolean;
+}
+
+const { lang, day, night, ratio = '16/9', priority = false } = Astro.props;
+const u = t(lang).dayNight;
+---
+
+<figure class="day-night" data-day-night data-state="night">
+  <div class="day-night-stage">
+    <div class="day-night-layer" data-layer="day">
+      <Photo lang={lang} alt={day.alt} src={day.src} ratio={ratio} caption={u.day} />
+    </div>
+    <div class="day-night-layer" data-layer="night">
+      <Photo
+        lang={lang}
+        alt={night.alt}
+        src={night.src}
+        ratio={ratio}
+        caption={u.night}
+        tone="night"
+        priority={priority}
+      />
+    </div>
+  </div>
+  <figcaption class="mt-4 flex items-center justify-between gap-4">
+    <span class="label muted">{u.label}</span>
+    <span class="day-night-toggle" role="group" aria-label={u.label}>
+      <button type="button" aria-pressed="false" data-set="day">{u.day}</button>
+      <button type="button" aria-pressed="true" data-set="night">{u.night}</button>
+    </span>
+  </figcaption>
+</figure>
+
+<style>
+  .day-night-stage {
+    display: grid;
+  }
+
+  .day-night-layer {
+    grid-area: 1 / 1;
+    transition: opacity 400ms var(--ease-sign);
+  }
+
+  .day-night[data-state='night'] [data-layer='day'],
+  .day-night[data-state='day'] [data-layer='night'] {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .day-night-toggle {
+    display: inline-flex;
+    border: 1px solid var(--color-ink);
+  }
+
+  .day-night-toggle button {
+    min-height: 40px;
+    min-width: 72px;
+    padding-inline: 16px;
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--text-label--letter-spacing);
+    text-transform: uppercase;
+    background: var(--color-white);
+    color: var(--color-ink);
+    cursor: pointer;
+  }
+
+  .day-night-toggle button[aria-pressed='true'] {
+    background: var(--color-ink);
+    color: var(--color-white);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .day-night-layer {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-day-night]')) {
+    const buttons = root.querySelectorAll<HTMLButtonElement>('[data-set]');
+    for (const btn of buttons) {
+      btn.addEventListener('click', () => {
+        root.dataset.state = btn.dataset.set;
+        for (const b of buttons) b.setAttribute('aria-pressed', String(b === btn));
+      });
+    }
+  }
+</script>
