@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main, wzy]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, build, test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: No UI kit dependencies
+        run: npm run check:ui-kit
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Formatting
+        run: npm run format:check
+
+      - name: Type-check and build
+        run: npm run build
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Smoke and accessibility tests
+        run: npm test
+
+      - name: Lighthouse budgets
+        run: npm run lighthouse
+
+      - name: Keep test and Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: |
+            playwright-report/
+            .lighthouseci/reports/
+          retention-days: 14
+          if-no-files-found: ignore
