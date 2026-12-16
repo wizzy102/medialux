@@ -1,0 +1,34 @@
+---
+import '../styles/global.css';
+import { alternateFor, langFromPath, type Lang } from '../i18n/routes';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description } = Astro.props;
+const lang: Lang = langFromPath(Astro.url.pathname);
+const htmlLang = lang === 'fr' ? 'fr-CA' : 'en-CA';
+const site = Astro.site ?? new URL('https://medialux.ca');
+const frUrl = new URL(alternateFor(Astro.url.pathname, 'fr'), site).href;
+const enUrl = new URL(alternateFor(Astro.url.pathname, 'en'), site).href;
+const canonical = lang === 'fr' ? frUrl : enUrl;
+---
+
+<!doctype html>
+<html lang={htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="fr-CA" href={frUrl} />
+    <link rel="alternate" hreflang="en-CA" href={enUrl} />
+    <link rel="alternate" hreflang="x-default" href={frUrl} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
