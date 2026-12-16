@@ -1,0 +1,315 @@
+---
+/**
+ * Project index (2.2 §3, 5.4, 7.2): a dense typographic table — number, client, sign type,
+ * city, year — with filter chips that work without a reload and update `?type=` so a
+ * filtered view can be shared. Desktop: a small photo follows the hovered row.
+ * Mobile: each row shows its thumbnail. Without JS every project is listed.
+ */
+import Photo from './ui/Photo.astro';
+import Todo from './ui/Todo.astro';
+import { signTypes } from '../data/signTypes';
+import { photoOf, projectUrl, signTypeNames, type Project } from '../lib/projects';
+import type { Lang } from '../i18n/routes';
+
+interface Props {
+  lang: Lang;
+  projects: Project[];
+  /** Show the filter chips (off on sign type pages, which are already filtered). */
+  filters?: boolean;
+  caption: string;
+}
+
+const { lang, projects, filters = true, caption } = Astro.props;
+const fr = lang === 'fr';
+const used = new Set(projects.flatMap((p) => p.data.signTypes));
+const chips = signTypes.filter((s) => used.has(s.id));
+const cities = [...new Set(projects.map((p) => p.data.city).filter(Boolean))] as string[];
+const L = {
+  all: fr ? 'Tout' : 'All',
+  filter: fr ? 'Filtrer par type d’enseigne' : 'Filter by sign type',
+  city: fr ? 'Ville' : 'City',
+  allCities: fr ? 'Toutes les villes' : 'All cities',
+  n: 'No',
+  client: 'Client',
+  type: fr ? 'Type' : 'Type',
+  where: fr ? 'Ville' : 'City',
+  year: fr ? 'Année' : 'Year',
+  gap: fr ? 'à confirmer' : 'to confirm',
+  none: fr ? 'Aucun projet de ce type pour l’instant.' : 'No projects of this type yet.',
+  count: fr ? 'projets affichés' : 'projects shown',
+};
+---
+
+<div class="project-index" data-project-index>
+  {
+    filters && (
+      <div class="mb-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+        <div role="group" aria-label={L.filter} class="flex flex-wrap gap-2">
+          <button type="button" class="chip" aria-pressed="true" data-filter="">
+            {L.all}
+          </button>
+          {chips.map((s) => (
+            <button type="button" class="chip" aria-pressed="false" data-filter={s.id}>
+              {s.name[lang]}
+            </button>
+          ))}
+        </div>
+        {cities.length > 1 && (
+          <label class="flex items-center gap-3">
+            <span class="label muted">{L.city}</span>
+            <select class="input w-auto" data-city>
+              <option value="">{L.allCities}</option>
+              {cities.map((c) => (
+                <option value={c}>{c}</option>
+              ))}
+            </select>
+          </label>
+        )}
+        <p class="label muted ml-auto" aria-live="polite">
+          <span data-count>{projects.length}</span> {L.count}
+        </p>
+      </div>
+    )
+  }
+
+  <table class="pi-table">
+    <caption class="sr-only">{caption}</caption>
+    <thead>
+      <tr>
+        <th scope="col" class="label muted">{L.n}</th>
+        <th scope="col" class="label muted">{L.client}</th>
+        <th scope="col" class="label muted">{L.type}</th>
+        <th scope="col" class="label muted">{L.where}</th>
+        <th scope="col" class="label muted">{L.year}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        projects.map((p, i) => {
+          const photo = photoOf(p, ['night', 'day', 'detail']);
+          return (
+            <tr
+              class="pi-row"
+              data-types={p.data.signTypes.join(' ')}
+              data-city={p.data.city ?? ''}
+            >
+              <td class="pi-num label muted">{String(i + 1).padStart(2, '0')}</td>
+              <th scope="row" class="pi-client">
+                <a href={projectUrl(p.id, lang)} class="pi-link">
+                  {p.data.client}
+                </a>
+                <span class="pi-thumb" aria-hidden="true">
+                  <Photo lang={lang} alt={photo.alt[lang]} src={photo.src} ratio="4/3" tone="night" />
+                </span>
+              </th>
+              <td>{signTypeNames(p.data.signTypes, lang)}</td>
+              <td>{p.data.city ?? <Todo lang={lang} what={L.gap} />}</td>
+              <td>{p.data.year ?? <Todo lang={lang} what={L.gap} />}</td>
+            </tr>
+          );
+        })
+      }
+    </tbody>
+  </table>
+  <p class="mt-8 hidden" data-empty>{L.none}</p>
+
+  <div class="pi-preview" aria-hidden="true" data-preview>
+    {
+      projects.map((p) => {
+        const photo = photoOf(p, ['night', 'day', 'detail']);
+        return (
+          <div data-preview-for={p.id}>
+            <Photo lang={lang} alt={photo.alt[lang]} src={photo.src} ratio="4/3" tone="night" sizes="320px" />
+          </div>
+        );
+      })
+    }
+  </div>
+</div>
+
+<style>
+  .pi-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-top: 1px solid var(--color-ink);
+  }
+
+  .pi-table thead th {
+    text-align: left;
+    font-weight: 400;
+    padding: 12px 16px 12px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .pi-row > * {
+    text-align: left;
+    vertical-align: baseline;
+    padding: 18px 16px 18px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .pi-row:hover {
+    background: var(--color-fog);
+  }
+
+  .pi-client {
+    font-weight: 500;
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+  }
+
+  .pi-link {
+    text-decoration: none;
+  }
+
+  /* The whole row is clickable through the client link */
+  .pi-row {
+    position: relative;
+  }
+
+  .pi-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .pi-row:hover .pi-link {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.15em;
+  }
+
+  .pi-thumb {
+    display: block;
+    width: min(100%, 220px);
+    margin-top: 12px;
+  }
+
+  .pi-thumb :global(.photo-label),
+  .pi-preview :global(.photo-label) {
+    display: none;
+  }
+
+  .pi-preview {
+    display: none;
+  }
+
+  /* Mobile: stack each row as a block */
+  @media (max-width: 47.99rem) {
+    .pi-table thead {
+      position: absolute;
+      clip-path: inset(50%);
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+
+    .pi-row {
+      display: grid;
+      grid-template-columns: 2.5rem 1fr;
+      padding-block: 16px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .pi-row > * {
+      padding: 2px 0;
+      border: 0;
+      grid-column: 2;
+    }
+
+    .pi-row > .pi-num {
+      grid-column: 1;
+      grid-row: 1;
+    }
+  }
+
+  @media (min-width: 64rem) and (hover: hover) {
+    .pi-thumb {
+      display: none;
+    }
+
+    .pi-preview {
+      display: block;
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 30;
+      width: 280px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 150ms var(--ease-sign);
+    }
+
+    .pi-preview[data-on] {
+      opacity: 1;
+    }
+
+    .pi-preview > div {
+      display: none;
+    }
+
+    .pi-preview > div[data-on] {
+      display: block;
+    }
+  }
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-project-index]')) {
+    const rows = Array.from(root.querySelectorAll<HTMLTableRowElement>('.pi-row'));
+    const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+    const city = root.querySelector<HTMLSelectElement>('[data-city]');
+    const count = root.querySelector<HTMLElement>('[data-count]');
+    const empty = root.querySelector<HTMLElement>('[data-empty]');
+
+    const apply = (type: string, push: boolean) => {
+      for (const c of chips) c.setAttribute('aria-pressed', String(c.dataset.filter === type));
+      let shown = 0;
+      for (const r of rows) {
+        const ok =
+          (!type || (r.dataset.types ?? '').split(' ').includes(type)) &&
+          (!city?.value || r.dataset.city === city.value);
+        r.hidden = !ok;
+        if (ok) shown++;
+      }
+      if (count) count.textContent = String(shown);
+      empty?.classList.toggle('hidden', shown > 0);
+      if (push) {
+        const url = new URL(location.href);
+        if (type) url.searchParams.set('type', type);
+        else url.searchParams.delete('type');
+        history.replaceState(null, '', url);
+      }
+    };
+
+    const current = () => chips.find((c) => c.getAttribute('aria-pressed') === 'true')?.dataset.filter ?? '';
+    for (const c of chips) c.addEventListener('click', () => apply(c.dataset.filter ?? '', true));
+    city?.addEventListener('change', () => apply(current(), false));
+    const initial = new URL(location.href).searchParams.get('type') ?? '';
+    if (initial && chips.some((c) => c.dataset.filter === initial)) apply(initial, false);
+
+    // Desktop hover preview that follows the pointer.
+    const preview = root.querySelector<HTMLElement>('[data-preview]');
+    if (preview && matchMedia('(min-width: 64rem) and (hover: hover)').matches) {
+      const items = new Map(
+        Array.from(preview.querySelectorAll<HTMLElement>('[data-preview-for]')).map((el) => [
+          el.dataset.previewFor,
+          el,
+        ]),
+      );
+      for (const r of rows) {
+        const id = r.querySelector<HTMLAnchorElement>('.pi-link')?.pathname.split('/').pop();
+        r.addEventListener('pointerenter', () => {
+          for (const el of items.values()) delete el.dataset.on;
+          const el = items.get(id);
+          if (el) el.dataset.on = '';
+          preview.dataset.on = '';
+        });
+        r.addEventListener('pointerleave', () => delete preview.dataset.on);
+        r.addEventListener('pointermove', (e) => {
+          preview.style.transform = `translate(${e.clientX + 24}px, ${e.clientY - 100}px)`;
+        });
+      }
+    }
+  }
+</script>

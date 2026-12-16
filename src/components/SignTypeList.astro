@@ -1,0 +1,142 @@
+---
+/**
+ * Sign types as a typographic list (7.1 §5), not cards: big name, one line, small photo
+ * (inline on mobile, shown on hover on desktop), arrow. Types without their own page link
+ * to the quote form with the type pre-selected.
+ */
+import Photo from './ui/Photo.astro';
+import { signTypes } from '../data/signTypes';
+import { pathFor, type Lang } from '../i18n/routes';
+
+interface Props {
+  lang: Lang;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { lang, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+const quote = pathFor('quote', lang);
+const onRequest = lang === 'fr' ? 'Sur soumission' : 'By quote';
+---
+
+<ul class="sign-list border-t border-ink">
+  {
+    signTypes.map((s, i) => (
+      <li>
+        <a
+          href={s.page ? pathFor(s.route, lang) : `${quote}?type=${s.id}`}
+          class="row-link sign-row"
+        >
+          <span class="label muted">{String(i + 1).padStart(2, '0')}</span>
+          <H class="row-title sign-name">{s.name[lang]}</H>
+          <span class="sign-short">
+            {s.short[lang]}
+            {!s.page && <span class="label muted mt-2 block">{onRequest}</span>}
+          </span>
+          <span class="sign-thumb" aria-hidden="true">
+            <Photo lang={lang} alt={s.photoCaption[lang]} ratio="4/3" tone="night" />
+          </span>
+          <span class="arrow sign-arrow" aria-hidden="true">
+            →
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .sign-row {
+    grid-template-columns: 2.5rem 1fr auto;
+    grid-template-areas:
+      'num name arrow'
+      'num short short'
+      'num thumb thumb';
+    position: relative;
+  }
+
+  .sign-row > :nth-child(1) {
+    grid-area: num;
+  }
+
+  .sign-name {
+    grid-area: name;
+    font-family: var(--font-display);
+    font-stretch: var(--display-width);
+    font-weight: 800;
+    font-size: var(--text-h2);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  .sign-short {
+    grid-area: short;
+    max-width: 52ch;
+    color: var(--color-graphite);
+  }
+
+  .sign-thumb {
+    grid-area: thumb;
+    display: block;
+    width: min(60%, 220px);
+    margin-top: 8px;
+  }
+
+  .sign-thumb :global(.photo-label) {
+    display: none;
+  }
+
+  .sign-arrow {
+    grid-area: arrow;
+    font-size: 1.5rem;
+  }
+
+  @media (min-width: 64rem) {
+    .sign-row {
+      grid-template-columns: 3rem minmax(0, 5fr) minmax(0, 4fr) 3rem;
+      grid-template-areas: 'num name short arrow';
+      padding-block: 28px;
+    }
+
+    .sign-name {
+      font-size: var(--text-display-l);
+      line-height: 0.95;
+    }
+
+    .sign-arrow {
+      justify-self: end;
+    }
+
+    /* Desktop: the photo appears on hover, beside the description */
+    .sign-thumb {
+      position: absolute;
+      right: 4.5rem;
+      top: 50%;
+      width: 200px;
+      margin: 0;
+      opacity: 0;
+      transform: translateY(-50%) scale(0.97);
+      transition:
+        opacity 200ms var(--ease-sign),
+        transform 200ms var(--ease-sign);
+      pointer-events: none;
+    }
+
+    .sign-row:hover .sign-thumb,
+    .sign-row:focus-visible .sign-thumb {
+      opacity: 1;
+      transform: translateY(-50%) scale(1);
+    }
+
+    .sign-row:hover .sign-short,
+    .sign-row:focus-visible .sign-short {
+      opacity: 0.15;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sign-thumb {
+      transition: none;
+    }
+  }
+</style>

@@ -1,0 +1,38 @@
+---
+/** A project in the "selected work" layout: photo, title, mono caption (type — light — city, year). */
+import Photo from './ui/Photo.astro';
+import { illuminationLabel, photoOf, projectUrl, signTypeNames, type Project } from '../lib/projects';
+import type { Lang } from '../i18n/routes';
+
+interface Props {
+  project: Project;
+  lang: Lang;
+  ratio?: '3/2' | '4/5' | '16/9' | '4/3';
+  headingLevel?: 'h3' | 'h2';
+}
+
+const { project, lang, ratio = '3/2', headingLevel = 'h3' } = Astro.props;
+const d = project.data;
+const photo = photoOf(project, ['night', 'day', 'detail']);
+const H = headingLevel;
+const caption = [
+  signTypeNames(d.signTypes, lang),
+  d.illumination ? illuminationLabel[d.illumination]![lang] : null,
+  [d.city, d.year].filter(Boolean).join(', ') || null,
+]
+  .filter(Boolean)
+  .join(' — ');
+---
+
+<a href={projectUrl(project.id, lang)} class="teaser group block no-underline">
+  <Photo
+    lang={lang}
+    alt={photo.alt[lang]}
+    src={photo.src}
+    ratio={ratio}
+    tone={photo.kind === 'night' ? 'night' : 'day'}
+    sizes="(min-width: 64rem) 58vw, 100vw"
+  />
+  <H class="h3 mt-5 group-hover:underline">{d.title}</H>
+  <p class="label muted mt-2">{caption}</p>
+</a>

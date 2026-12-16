@@ -1,0 +1,386 @@
+---
+/**
+ * « Anatomie d'une lettre » (plan 2.4, 5.4): the X of the logo as a channel letter,
+ * drawn exploded in isometric like a fabrication drawing. Line art, mono labels, leaders.
+ *
+ * The markup is the exploded, labelled drawing (the no-JS and reduced-motion state).
+ * With mode="scroll", src/scripts/anatomy.ts slides the parts together on scroll and lights
+ * the finished letter. The channel-letters page uses mode="static".
+ */
+import { logoPaths as p } from './logo/paths';
+import type { Lang } from '../i18n/routes';
+
+interface Props {
+  lang: Lang;
+  mode?: 'scroll' | 'static';
+  id?: string;
+}
+
+const { lang, mode = 'static', id = 'anatomy' } = Astro.props;
+
+// The letter sits in a vertical plane turned about 50°; depth (towards the viewer) runs left.
+const ISO = { x: -0.77, y: 0.2 };
+const plane = 'matrix(0.64 0.22 0 1 0 0)';
+const toLocal = 'translate(-674 -30)'; // X of the logo moved to the origin (160 × 164)
+const at = (d: number) => `translate(${(ISO.x * d).toFixed(2)} ${(ISO.y * d).toFixed(2)})`;
+
+const RETURN_DEPTH = 24;
+
+// DRAFT(fr)
+const parts = [
+  {
+    key: 'backer',
+    exploded: 0,
+    assembled: 0,
+    name: { fr: 'Fond en aluminium', en: 'Aluminum backer' },
+    text: {
+      fr: 'Le dos de la lettre, découpé à la forme exacte.',
+      en: 'The back of the letter, cut to the exact shape.',
+    },
+  },
+  {
+    key: 'leds',
+    exploded: 70,
+    assembled: 3,
+    name: { fr: 'Modules DEL', en: 'LED modules' },
+    text: {
+      fr: 'Les modules et leur câblage, fixés sur le fond.',
+      en: 'The modules and their wiring, fixed to the backer.',
+    },
+  },
+  {
+    key: 'return',
+    exploded: 150,
+    assembled: 0,
+    name: { fr: 'Retour', en: 'Return' },
+    text: {
+      fr: 'Le côté de la lettre : une bande d’aluminium pliée qui suit le contour.',
+      en: 'The side of the letter: an aluminum strip bent to follow the outline.',
+    },
+  },
+  {
+    key: 'trim',
+    exploded: 250,
+    assembled: RETURN_DEPTH,
+    name: { fr: 'Moulure (trim cap)', en: 'Trim cap' },
+    text: {
+      fr: 'La bordure qui tient la face sur le retour.',
+      en: 'The edge that holds the face onto the return.',
+    },
+  },
+  {
+    key: 'face',
+    exploded: 330,
+    assembled: RETURN_DEPTH + 2,
+    name: { fr: 'Face en acrylique', en: 'Acrylic face' },
+    text: {
+      fr: 'La face translucide qui diffuse la lumière.',
+      en: 'The translucent face that spreads the light.',
+    },
+  },
+] as const;
+
+// LED modules along the centre line of each stroke of the X (local coordinates).
+const strokes = [
+  { from: [13, 119], to: [137, 13] },
+  { from: [20, 43], to: [146, 151] },
+];
+const leds = strokes.flatMap((s) => {
+  const [x1, y1] = s.from as [number, number];
+  const [x2, y2] = s.to as [number, number];
+  const angle = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI;
+  return [0.14, 0.38, 0.62, 0.86].map((t) => ({
+    x: x1 + (x2 - x1) * t,
+    y: y1 + (y2 - y1) * t,
+    angle,
+  }));
+});
+const wire = (i: number) =>
+  leds
+    .slice(i * 4, i * 4 + 4)
+    .map((l) => `${l.x.toFixed(1)},${l.y.toFixed(1)}`)
+    .join(' ');
+
+// Label anchor: the top-left end of the X (its highest point in this view), projected.
+const anchor = (d: number) => {
+  const lx = 12;
+  const ly = 32;
+  return { x: 0.64 * lx + ISO.x * d, y: 0.22 * lx + ly + ISO.y * d };
+};
+const BALLOON_Y = -40;
+
+const caption = {
+  fr: 'Une lettre lumineuse en pièces détachées : le X du logo Medialux',
+  en: 'A channel letter taken apart: the X from the Medialux logo',
+}[lang];
+const done = {
+  fr: 'Chaque lettre est fabriquée dans notre atelier.',
+  en: 'Every letter is built in our shop.',
+}[lang];
+const x = [p['x-fwd'], p['x-back']];
+---
+
+<figure class="anatomy grid-12 items-center" data-anatomy={mode} id={id}>
+  <svg
+    class="col-span-12 lg:col-span-8"
+    viewBox="-285 -62 410 347"
+    class="anatomy-svg"
+    role="img"
+    aria-labelledby={`${id}-title`}
+  >
+    <title id={`${id}-title`}>{caption}</title>
+    <defs>
+      <mask id={`${id}-trim`} maskUnits="userSpaceOnUse" x="-300" y="-80" width="450" height="400">
+        <g transform={`${plane} ${toLocal}`}>
+          {x.map((d) => <path d={d} fill="none" stroke="#fff" stroke-width="9" />)}
+          {x.map((d) => <path d={d} fill="#000" />)}
+        </g>
+      </mask>
+      <filter id={`${id}-glow`} x="-40%" y="-40%" width="180%" height="180%">
+        <feGaussianBlur stdDeviation="9"></feGaussianBlur>
+      </filter>
+    </defs>
+
+    {
+      parts.map((part, i) => (
+        <g
+          class="anatomy-part"
+          data-part={part.key}
+          data-exploded={part.exploded}
+          data-assembled={part.assembled}
+          transform={at(part.exploded)}
+        >
+          {part.key === 'backer' && (
+            <g transform={`${plane} ${toLocal}`}>
+              {x.map((d) => (
+                <path d={d} class="a-edge" />
+              ))}
+              {x.map((d) => (
+                <path d={d} class="a-sheet" />
+              ))}
+            </g>
+          )}
+
+          {part.key === 'leds' && (
+            <g transform={plane}>
+              <polyline points={wire(0)} class="a-wire" />
+              <polyline points={wire(1)} class="a-wire" />
+              <polyline points="80,82 80,150" class="a-wire" />
+              {leds.map((l) => (
+                <rect
+                  x={-7}
+                  y={-4}
+                  width={14}
+                  height={8}
+                  class="a-led"
+                  transform={`translate(${l.x.toFixed(1)} ${l.y.toFixed(1)}) rotate(${l.angle.toFixed(1)})`}
+                />
+              ))}
+            </g>
+          )}
+
+          {part.key === 'return' && (
+            <g>
+              {Array.from({ length: RETURN_DEPTH + 1 }, (_, k) => (
+                <g transform={`${at(k)} ${plane} ${toLocal}`}>
+                  {x.map((d) => (
+                    <path d={d} class={k === 0 || k === RETURN_DEPTH ? 'a-edge' : 'a-return'} />
+                  ))}
+                </g>
+              ))}
+              <g transform={`${at(RETURN_DEPTH)} ${plane} ${toLocal}`}>
+                {x.map((d) => (
+                  <path d={d} class="a-return-top" />
+                ))}
+              </g>
+            </g>
+          )}
+
+          {part.key === 'trim' && (
+            <rect
+              x="-300"
+              y="-80"
+              width="450"
+              height="400"
+              class="a-trim"
+              mask={`url(#${id}-trim)`}
+            />
+          )}
+
+          {part.key === 'face' && (
+            <g>
+              <g class="anatomy-glow" filter={`url(#${id}-glow)`} transform={`${plane} ${toLocal}`}>
+                {x.map((d) => (
+                  <path d={d} />
+                ))}
+              </g>
+              <g transform={`${plane} ${toLocal}`}>
+                {x.map((d) => (
+                  <path d={d} class="a-edge" />
+                ))}
+                {x.map((d) => (
+                  <path d={d} class="a-face" />
+                ))}
+                {x.map((d) => (
+                  <path d={d} class="a-face-lit" />
+                ))}
+              </g>
+            </g>
+          )}
+        </g>
+      ))
+    }
+
+    <g class="anatomy-labels">
+      {
+        parts.map((part, i) => {
+          const a = anchor(part.exploded);
+          return (
+            <g class="anatomy-label" data-label={part.key}>
+              <circle cx={a.x} cy={a.y} r="2" />
+              <line x1={a.x} y1={a.y} x2={a.x} y2={BALLOON_Y + 11} />
+              <circle cx={a.x} cy={BALLOON_Y} r="11" class="a-balloon" />
+              <text x={a.x} y={BALLOON_Y + 4} text-anchor="middle">
+                {String(i + 1).padStart(2, '0')}
+              </text>
+            </g>
+          );
+        })
+      }
+    </g>
+  </svg>
+
+  <figcaption class="anatomy-legend col-span-12 lg:col-span-4">
+    <ol class="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-1">
+      {
+        parts.map((part, i) => (
+          <li class="border-t border-ink pt-3">
+            <p class="label">
+              <span class="muted">{String(i + 1).padStart(2, '0')}</span> {part.name[lang]}
+            </p>
+            <p class="mt-2 text-[0.9375rem] text-graphite">{part.text[lang]}</p>
+          </li>
+        ))
+      }
+    </ol>
+    {mode === 'scroll' && <p class="anatomy-done h3 mt-8">{done}</p>}
+  </figcaption>
+</figure>
+
+<style>
+  .anatomy-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .a-edge {
+    fill: none;
+    stroke: var(--color-ink);
+    stroke-width: 3;
+    stroke-linejoin: round;
+  }
+
+  .a-sheet {
+    fill: #d6d6d6;
+  }
+
+  .a-return {
+    fill: #bdbdbd;
+  }
+
+  .a-return-top {
+    fill: #e9e9e9;
+  }
+
+  .a-wire {
+    fill: none;
+    stroke: var(--color-ink);
+    stroke-width: 1;
+  }
+
+  .a-led {
+    fill: var(--color-white);
+    stroke: var(--color-ink);
+    stroke-width: 1.2;
+  }
+
+  .a-trim {
+    fill: #2a2a2a;
+  }
+
+  .a-face {
+    fill: #f6ecd9;
+    fill-opacity: 0.88;
+  }
+
+  .a-face-lit {
+    fill: var(--color-lit);
+    opacity: 0;
+    transition: opacity 500ms var(--ease-sign);
+  }
+
+  .anatomy-glow {
+    fill: var(--color-lit);
+    opacity: 0;
+    transition: opacity 600ms var(--ease-sign);
+  }
+
+  [data-lit] .a-face-lit {
+    opacity: 1;
+  }
+
+  [data-lit] .anatomy-glow {
+    opacity: 0.6;
+  }
+
+  .anatomy-label circle {
+    fill: var(--color-ink);
+  }
+
+  .anatomy-label line {
+    stroke: var(--color-ink);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .anatomy-label text {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    fill: var(--color-ink);
+  }
+
+  .anatomy-label .a-balloon {
+    fill: var(--color-white);
+    stroke: var(--color-ink);
+    stroke-width: 1;
+  }
+
+  .anatomy-label .a-num {
+    fill: var(--color-graphite);
+  }
+
+  .anatomy-legend {
+    margin-top: 32px;
+  }
+
+  @media (min-width: 64rem) {
+    .anatomy-legend {
+      margin-top: 0;
+    }
+  }
+
+  .anatomy-done {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .a-face-lit,
+    .anatomy-glow {
+      transition: none;
+    }
+  }
+</style>

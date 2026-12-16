@@ -1,0 +1,369 @@
+---
+/**
+ * Home hero « Allumage » (plan 2.3), day version (owner decision: light-first site).
+ * The logo is drawn as a real shop sign on a ribbed aluminium wall: "media" as halo-lit
+ * letters (black faces, light thrown on the wall behind), "lux", the i-dot and the X as
+ * front-lit amber faces. The intro draws it (router pass), prints it (face wipe), then
+ * switches it on, letter by letter.
+ *
+ * The markup's default styles ARE the end state: with no JS or with reduced motion the sign
+ * is simply lit. A tiny inline script adds `.intro-pending` to <html> before first paint;
+ * src/scripts/allumage.ts takes it from there.
+ */
+import { logoPaths as p } from '../logo/paths';
+import { pathFor, type Lang } from '../../i18n/routes';
+import { t } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const u = t(lang);
+
+// Drawing order of the router pass, like a CNC toolpath going letter to letter.
+const order = [
+  'l-m',
+  'l-e',
+  'l-d',
+  'l-i',
+  'l-i-dot',
+  'l-a',
+  'l-l',
+  'l-u',
+  'x-fwd',
+  'x-back',
+  'kufic',
+] as const;
+const inkParts = ['l-m', 'l-e', 'l-d', 'l-i', 'l-a'] as const; // halo-lit, black faces
+const litParts = ['l-i-dot', 'l-l', 'l-u', 'x-fwd', 'x-back'] as const; // front-lit amber
+
+// DRAFT(fr): owner approves the final wording (plan 7.1)
+const copy = {
+  fr: {
+    h1: 'Du logo à l’enseigne allumée.',
+    sub: 'Lettres lumineuses, logos DEL, façades et néons, dessinés et fabriqués à Montréal depuis plus de 25 ans.',
+    fig: 'Fig. 01 · media : lettres rétroéclairées (halo) · lux : faces lumineuses',
+    sign: 'Logo Medialux monté comme une enseigne lumineuse sur un mur en aluminium nervuré',
+  },
+  en: {
+    h1: 'From the logo to the lit sign.',
+    sub: 'Channel letters, LED logos, fascia and neon signs, designed and built in Montreal for 25+ years.',
+    fig: 'Fig. 01 · media: halo-lit letters · lux: front-lit faces',
+    sign: 'The Medialux logo mounted as a lit sign on a ribbed aluminium wall',
+  },
+}[lang];
+---
+
+<script is:inline>
+  // Start state before first paint. Plays once per session; never with reduced motion.
+  try {
+    if (
+      !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+      !sessionStorage.getItem('mlx-allumage')
+    ) {
+      document.documentElement.classList.add('intro-pending');
+      // Safety net: if the animation script never runs, show the lit sign anyway.
+      setTimeout(function () {
+        document.documentElement.classList.remove('intro-pending');
+      }, 4500);
+    }
+  } catch (e) {}
+</script>
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-wall" data-allumage data-lights="on">
+    <svg
+      class="hero-sign"
+      viewBox="-10 0 960 210"
+      role="img"
+      aria-label={copy.sign}
+      data-sign
+    >
+      <defs>
+        <filter id="hero-halo" x="-30%" y="-60%" width="160%" height="220%">
+          <feGaussianBlur stdDeviation="6"></feGaussianBlur>
+        </filter>
+        <!-- Light falls on corrugated metal: every 6th unit is in shadow -->
+        <pattern id="hero-ribs" width="6" height="10" patternUnits="userSpaceOnUse">
+          <rect width="5" height="10" fill="#fff"></rect>
+          <rect x="5" width="1" height="10" fill="#777"></rect>
+        </pattern>
+        <mask id="hero-rib-mask" maskUnits="userSpaceOnUse" x="-10" y="-20" width="960" height="240">
+          <rect x="-10" y="-20" width="960" height="240" fill="url(#hero-ribs)"></rect>
+        </mask>
+        <clipPath id="hero-wipe">
+          <rect class="hero-wipe" x="-10" y="0" width="960" height="210"></rect>
+        </clipPath>
+      </defs>
+
+      <!-- Halo thrown on the wall -->
+      <g class="hero-halo" mask="url(#hero-rib-mask)">
+        <g filter="url(#hero-halo)" fill="#F0A431">
+          {inkParts.map((k) => <path d={p[k]} data-halo={k} transform="translate(0 2)" />)}
+          {litParts.map((k) => <path d={p[k]} data-halo={k} />)}
+        </g>
+      </g>
+
+      <!-- Shop drawing: faint outlines, then the router pass -->
+      <g class="hero-outline-faint" fill="none">
+        {order.map((k) => <path d={p[k]} />)}
+      </g>
+      <g class="hero-outline" fill="none">
+        {order.map((k) => <path d={p[k]} pathLength="1" data-route={k} />)}
+      </g>
+
+      <!-- Faces, laid on with a wipe -->
+      <g clip-path="url(#hero-wipe)">
+        <g class="hero-face-ink">
+          {inkParts.map((k) => <path d={p[k]} />)}
+          <path d={p.kufic}></path>
+        </g>
+        <g class="hero-face-unlit">
+          {litParts.map((k) => <path d={p[k]} />)}
+        </g>
+        <g class="hero-face-lit">
+          {litParts.map((k) => <path d={p[k]} data-lit={k} />)}
+        </g>
+      </g>
+
+      <g class="hero-tagline">
+        <path d={p['tag-graphisme']} data-tag></path>
+        <path d={p['tag-dashes']} data-tag-dash></path>
+        <path d={p['tag-impression']} data-tag></path>
+        <path d={p['tag-signalisation']} data-tag></path>
+        <path d={p.reg}></path>
+      </g>
+
+      <circle class="hero-router" r="3.5" cx="-20" cy="-20" data-router></circle>
+    </svg>
+
+    <div class="hero-wall-foot">
+      <button type="button" class="light-switch" aria-pressed="true" data-light-switch>
+        <span class="light-switch-rocker" aria-hidden="true"><span></span></span>
+        <span class="label">
+          <span data-when="on">{u.lightSwitch.off}</span><span data-when="off"
+            >{u.lightSwitch.on}</span
+          >
+        </span>
+        <span class="sr-only">{u.lightSwitch.label}</span>
+      </button>
+      <p class="label muted hidden md:block">{copy.fig}</p>
+    </div>
+  </div>
+
+  <div class="frame hero-copy">
+    <div class="grid-12 items-end">
+      <h1 id="hero-title" class="display-l col-span-12 lg:col-span-7">{copy.h1}</h1>
+      <div class="col-span-12 lg:col-span-4 lg:col-start-9">
+        <p class="max-w-[34ch]">{copy.sub}</p>
+        <a href={pathFor('quote', lang)} class="btn btn-primary mt-6">{u.getQuote}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero-wall {
+    position: relative;
+    display: grid;
+    align-content: center;
+    padding: 56px var(--page-margin) 96px;
+    border-bottom: 1px solid var(--rule);
+    /* Ribbed aluminium, day: 6px pitch, a light edge and a shadow per rib (no image). */
+    background:
+      repeating-linear-gradient(
+        90deg,
+        #fbfbfb 0 1px,
+        #f0f0f0 1px 4px,
+        #e7e7e7 4px 5px,
+        #dcdcdc 5px 6px
+      ),
+      #eeeeee;
+  }
+
+  @media (min-width: 48rem) {
+    .hero-wall {
+      min-height: min(58svh, 40rem);
+      padding: clamp(32px, 5vw, 72px) var(--page-margin) 88px;
+    }
+  }
+
+  .hero-sign {
+    display: block;
+    width: min(100%, 72rem);
+    height: auto;
+    margin-inline: auto;
+    overflow: visible;
+  }
+
+  .hero-outline-faint path {
+    stroke: var(--color-ink);
+    stroke-opacity: 0;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .hero-outline path {
+    stroke: var(--color-ink);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+
+  .hero-face-ink {
+    fill: var(--color-ink);
+  }
+
+  /* Unlit acrylic: the amber faces with the power off */
+  .hero-face-unlit {
+    fill: #e8d5b5;
+  }
+
+  .hero-face-lit {
+    fill: var(--color-lit);
+    transition: opacity 400ms var(--ease-sign);
+  }
+
+  .hero-halo {
+    opacity: 0.55;
+    transition: opacity 400ms var(--ease-sign);
+    animation: hero-breathe 8s ease-in-out infinite;
+  }
+
+  .hero-tagline {
+    fill: var(--color-lit-deep);
+  }
+
+  .hero-router {
+    fill: #fff;
+    stroke: var(--color-lit);
+    stroke-width: 2.5;
+    opacity: 0;
+  }
+
+  [data-lights='off'] .hero-face-lit,
+  [data-lights='off'] .hero-halo {
+    opacity: 0;
+    animation: none;
+  }
+
+  [data-paused] .hero-halo {
+    animation-play-state: paused;
+  }
+
+  @keyframes hero-breathe {
+    50% {
+      opacity: 0.5;
+    }
+  }
+
+  /* ---- Start state of the intro (set before first paint) ---- */
+  :global(.intro-pending) .hero-outline-faint path {
+    stroke-opacity: 0.15;
+  }
+
+  :global(.intro-pending) .hero-outline path {
+    opacity: 1;
+    stroke-dashoffset: 1;
+  }
+
+  :global(.intro-pending) .hero-wipe {
+    transform: scaleX(0);
+  }
+
+  :global(.intro-pending) .hero-face-lit path,
+  :global(.intro-pending) .hero-halo path,
+  :global(.intro-pending) .hero-tagline path {
+    opacity: 0;
+  }
+
+  .hero-wipe {
+    transform-box: fill-box;
+    transform-origin: left center;
+  }
+
+  /* ---- Foot of the wall: the light switch and the drawing caption ---- */
+  .hero-wall-foot {
+    position: absolute;
+    inset-inline: var(--page-margin);
+    bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .hero-wall-foot p {
+    color: var(--color-graphite);
+    max-width: 52ch;
+    text-align: right;
+  }
+
+  .light-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 6px 14px 6px 6px;
+    background: var(--color-white);
+    border: 1px solid var(--color-ink);
+    color: var(--color-ink);
+    cursor: pointer;
+  }
+
+  .light-switch-rocker {
+    position: relative;
+    width: 22px;
+    height: 32px;
+    border: 1px solid var(--color-ink);
+    background: var(--color-fog);
+  }
+
+  .light-switch-rocker span {
+    position: absolute;
+    inset-inline: 2px;
+    top: 2px;
+    height: 13px;
+    background: var(--color-lit);
+    border: 1px solid var(--color-ink);
+    transition: transform 150ms var(--ease-sign);
+  }
+
+  .light-switch[aria-pressed='false'] .light-switch-rocker span {
+    transform: translateY(13px);
+    background: var(--color-white);
+  }
+
+  .light-switch [data-when='off'],
+  .light-switch[aria-pressed='false'] [data-when='on'] {
+    display: none;
+  }
+
+  .light-switch[aria-pressed='false'] [data-when='off'] {
+    display: inline;
+  }
+
+  .hero-copy {
+    padding-block: clamp(32px, 5vw, 64px) var(--section-pad);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-halo {
+      animation: none;
+    }
+
+    .hero-face-lit,
+    .hero-halo,
+    .light-switch-rocker span {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { initAllumage } from '../../scripts/allumage';
+  initAllumage();
+</script>
