@@ -14,7 +14,10 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "fonts": "python scripts/subset-fonts.py"
+    "fonts": "python scripts/subset-fonts.py",
+    "test": "playwright test",
+    "lighthouse": "lhci autorun",
+    "check:ui-kit": "node scripts/check-no-ui-kit.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",
@@ -24,10 +27,12 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
     "@fontsource-variable/archivo": "5.3.1",
     "@fontsource/ibm-plex-mono": "5.3.2",
     "@fontsource/ibm-plex-sans": "5.3.1",
+    "@lhci/cli": "0.17.0",
     "@playwright/test": "1.66.0",
     "eslint": "10.17.0",
     "eslint-plugin-astro": "3.2.3",

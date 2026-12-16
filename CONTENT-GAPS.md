@@ -18,6 +18,7 @@ Everything the site needs from Medialux that we don't have yet. Each gap shows u
 
 - [ ] No original vector exists. We will redraw it as a clean SVG (start of Phase 3) and Medialux approves it side by side with the current logo.
 - [ ] Keep "by HAROUN DESIGN" in the new lockup or not?
+- [ ] Favicon: a temporary amber square for now; becomes the amber square-Kufic mark (as on the Instagram profile picture) once the logo is redrawn.
 
 ## Projects and photos
 

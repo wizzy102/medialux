@@ -10,6 +10,11 @@ interface Props {
 }
 
 const { title, description, internal = false } = Astro.props;
+
+// Every public page needs its own description (Google's snippet, Lighthouse SEO 100).
+if (!internal && !description) {
+  throw new Error(`Page ${Astro.url.pathname} has no description. Pass one to <Base>.`);
+}
 const lang: Lang = langFromPath(Astro.url.pathname);
 const htmlLang = lang === 'fr' ? 'fr-CA' : 'en-CA';
 const site = Astro.site ?? new URL('https://medialux.ca');
@@ -24,6 +29,8 @@ const canonical = lang === 'fr' ? frUrl : enUrl;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#ffffff" />
     <link
       rel="preload"
       href="/fonts/archivo-var.woff2"

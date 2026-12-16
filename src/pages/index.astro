@@ -1,9 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import TypeTest from '../components/dev/TypeTest.astro';
+
+// DRAFT(fr): plan 7.1 sub-line, until the copywriter writes the real description.
+const description =
+  'Lettres lumineuses, logos DEL, façades et néons, dessinés et fabriqués à Montréal depuis plus de 25 ans.';
 ---
 
-<Base title="Medialux">
+<Base title="Medialux" description={description}>
   <main>
     <TypeTest lang="fr" />
   </main>
