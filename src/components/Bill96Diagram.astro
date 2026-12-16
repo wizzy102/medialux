@@ -1,0 +1,87 @@
+---
+/**
+ * Simple façade diagram for the Bill 96 guide: a fictional trademark ("NORTHSIDE") and a
+ * French descriptor, drawn at three relative sizes. Illustration only, not a measurement tool.
+ */
+interface Props {
+  variant: 'mark-only' | 'small-fr' | 'double-fr';
+  title: string;
+}
+
+const { variant, title } = Astro.props;
+const id = `b96-${variant}`;
+---
+
+<svg viewBox="0 0 320 200" class="b96" role="img" aria-labelledby={id}>
+  <title id={id}>{title}</title>
+  <!-- Façade -->
+  <rect x="10" y="10" width="300" height="180" class="b96-wall"></rect>
+  <rect x="40" y="110" width="110" height="80" class="b96-glass"></rect>
+  <rect x="170" y="110" width="50" height="80" class="b96-glass"></rect>
+  <rect x="240" y="110" width="45" height="80" class="b96-glass"></rect>
+  <!-- Sign band -->
+  <rect x="30" y="28" width="260" height="66" class="b96-band"></rect>
+  {variant === 'mark-only' && (
+    <text x="160" y="72" class="b96-mark" font-size="30" text-anchor="middle">
+      NORTHSIDE
+    </text>
+  )}
+  {variant === 'small-fr' && (
+    <>
+      <text x="160" y="66" class="b96-mark" font-size="28" text-anchor="middle">
+        NORTHSIDE
+      </text>
+      <text x="160" y="84" class="b96-fr" font-size="10" text-anchor="middle">
+        Boulangerie
+      </text>
+    </>
+  )}
+  {variant === 'double-fr' && (
+    <>
+      <text x="160" y="50" class="b96-mark" font-size="14" text-anchor="middle">
+        NORTHSIDE
+      </text>
+      <text x="160" y="84" class="b96-fr" font-size="31" text-anchor="middle">
+        Boulangerie
+      </text>
+    </>
+  )}
+</svg>
+
+<style>
+  .b96 {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .b96-wall {
+    fill: var(--color-white);
+    stroke: var(--color-ink);
+    stroke-width: 1.5;
+  }
+
+  .b96-glass {
+    fill: var(--color-fog);
+    stroke: var(--color-ink);
+    stroke-width: 1;
+  }
+
+  .b96-band {
+    fill: var(--color-ink);
+  }
+
+  .b96-mark {
+    fill: var(--color-white);
+    font-family: var(--font-display);
+    font-stretch: 118%;
+    font-weight: 800;
+  }
+
+  .b96-fr {
+    fill: var(--color-lit);
+    font-family: var(--font-display);
+    font-stretch: 118%;
+    font-weight: 800;
+  }
+</style>

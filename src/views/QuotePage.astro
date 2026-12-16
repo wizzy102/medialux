@@ -1,0 +1,78 @@
+---
+/** Quote (7.6, Section 10). */
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import QuoteForm from '../components/QuoteForm.astro';
+import { site } from '../data/site';
+import { pathFor, type Lang } from '../i18n/routes';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const fr = lang === 'fr';
+
+// DRAFT(fr)
+const c = fr
+  ? {
+      title: 'Demander une soumission',
+      description:
+        'Décrivez votre projet d’enseigne en quatre étapes et envoyez une photo de votre façade. Medialux vous revient avec un design et un prix.',
+      lead: 'Quatre étapes, environ deux minutes. Une photo de votre façade nous aide le plus.',
+      phone: 'Vous préférez en parler?',
+      what: 'Ce qui se passe ensuite',
+      whatList: [
+        'Nous regardons la façade et vos photos.',
+        'Nous vous appelons pour les détails, puis nous venons mesurer si le projet avance.',
+        'Vous recevez un design et un prix.',
+      ],
+    }
+  : {
+      title: 'Get a quote',
+      description:
+        'Describe your sign project in four steps and send a photo of your storefront. Medialux comes back with a design and a price.',
+      lead: 'Four steps, about two minutes. A photo of your storefront helps us most.',
+      phone: 'Rather talk it through?',
+      what: 'What happens next',
+      whatList: [
+        'We look at the storefront and your photos.',
+        'We call you for the details, then come to measure if the project goes ahead.',
+        'You get a design and a price.',
+      ],
+    };
+---
+
+<Base title={c.title} description={c.description}>
+  <PageIntro
+    lang={lang}
+    title={c.title}
+    lead={c.lead}
+    crumbs={[{ label: 'Medialux', href: pathFor('home', lang) }, { label: c.title }]}
+  />
+
+  <section class="section pt-12">
+    <div class="frame grid-12 gap-y-16">
+      <div class="col-span-12 lg:col-span-8">
+        <QuoteForm lang={lang} />
+      </div>
+      <aside class="col-span-12 lg:col-span-3 lg:col-start-10">
+        <div class="lg:sticky lg:top-28">
+          <p class="label muted">{c.phone}</p>
+          <a href={`tel:${site.phone.tel}`} class="h3 mt-2 inline-block" data-track="phone_click">
+            {site.phone.display}
+          </a>
+          <h2 class="label muted mt-12">{c.what}</h2>
+          <ol class="mt-4 border-t border-ink">
+            {c.whatList.map((s, i) => (
+              <li class="grid grid-cols-[2rem_1fr] border-b border-[var(--rule)] py-3 text-[0.9375rem]">
+                <span class="label muted pt-0.5">{String(i + 1).padStart(2, '0')}</span>
+                <span>{s}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>

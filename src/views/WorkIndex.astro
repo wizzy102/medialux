@@ -1,0 +1,67 @@
+---
+/** Work index (7.2). */
+import Base from '../layouts/Base.astro';
+import CtaBlock from '../components/CtaBlock.astro';
+import PageIntro from '../components/PageIntro.astro';
+import ProjectIndex from '../components/ProjectIndex.astro';
+import { getProjects } from '../lib/projects';
+import { breadcrumbSchema } from '../lib/schema';
+import { pathFor, type Lang } from '../i18n/routes';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const fr = lang === 'fr';
+const projects = await getProjects();
+const years = projects.map((p) => p.data.year).filter((y): y is number => y !== null);
+const span = years.length > 1 ? `, ${Math.min(...years)}–${Math.max(...years)}` : '';
+
+// DRAFT(fr)
+const c = fr
+  ? {
+      title: 'Réalisations',
+      description:
+        'Enseignes lumineuses, logos DEL, façades et néons fabriqués et installés par Medialux au Québec.',
+      lead: 'Les enseignes que nous avons dessinées, fabriquées et installées. Chaque projet donne le type d’enseigne, l’éclairage, la ville et l’année.',
+      count: `${projects.length} enseignes${span}`,
+      caption: 'Liste des réalisations de Medialux',
+    }
+  : {
+      title: 'Work',
+      description:
+        'Lit signs, LED logos, fascia and neon signs built and installed by Medialux in Quebec.',
+      lead: 'Signs we designed, built and installed. Each project lists the sign type, the lighting, the city and the year.',
+      count: `${projects.length} signs${span}`,
+      caption: 'List of Medialux projects',
+    };
+---
+
+<Base
+  title={c.title}
+  description={c.description}
+  schema={[
+    breadcrumbSchema([
+      { name: 'Medialux', path: pathFor('home', lang) },
+      { name: c.title, path: pathFor('work', lang) },
+    ]),
+  ]}
+>
+  <PageIntro
+    lang={lang}
+    title={c.title}
+    lead={c.lead}
+    crumbs={[{ label: 'Medialux', href: pathFor('home', lang) }, { label: c.title }]}
+  >
+    <p class="label muted mt-6">{c.count}</p>
+  </PageIntro>
+
+  <section class="section pt-12">
+    <div class="frame">
+      <ProjectIndex lang={lang} projects={projects} caption={c.caption} />
+    </div>
+  </section>
+
+  <CtaBlock lang={lang} />
+</Base>

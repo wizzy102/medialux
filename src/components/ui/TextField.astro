@@ -12,6 +12,7 @@ type Props = {
   help?: string;
   error?: string;
   optionalLabel?: string;
+  rows?: number;
   errorTag?: string;
 } & Omit<HTMLAttributes<'input'>, 'id'>;
 
@@ -23,6 +24,7 @@ const {
   error,
   optionalLabel,
   errorTag = 'Erreur',
+  rows,
   required,
   ...rest
 } = Astro.props;
@@ -40,6 +42,7 @@ const describedBy = [errorId, helpId].filter(Boolean).join(' ') || undefined;
   {multiline ? (
     <textarea
       id={id}
+      rows={rows}
       class="input"
       required={required}
       aria-invalid={error ? 'true' : undefined}

@@ -17,7 +17,9 @@ const Tag = level;
     <p class="label muted col-span-12 md:col-span-3" aria-hidden={number ? undefined : 'true'}>
       {number}
     </p>
-    <Tag id={id} class:list={[size, 'col-span-12 md:col-span-9']}>{title}</Tag>
+    <Tag id={id} class:list={[size, 'col-span-12 md:col-span-9']}>
+      {title}
+    </Tag>
   </div>
   <hr class="rule-strong mt-6" />
 </div>

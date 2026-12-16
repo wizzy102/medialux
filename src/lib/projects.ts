@@ -11,11 +11,13 @@ export type Project = CollectionEntry<'projects'>;
  */
 export async function getProjects(): Promise<Project[]> {
   const all = await getCollection('projects', (p) => site.demo || p.data.status === 'published');
-  return all.sort((a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title));
+  return all.sort(
+    (a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title),
+  );
 }
 
 export function projectUrl(id: string, lang: Lang): string {
-  return `${pathFor('work', lang)}/${id}`;
+  return `${pathFor('work', lang)}${id}/`;
 }
 
 export const illuminationLabel: Record<string, { fr: string; en: string }> = {

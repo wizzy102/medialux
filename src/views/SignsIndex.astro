@@ -1,0 +1,82 @@
+---
+/** Signs overview: every sign type as a typographic list, plus the Bill 96 guide. */
+import Base from '../layouts/Base.astro';
+import CtaBlock from '../components/CtaBlock.astro';
+import PageIntro from '../components/PageIntro.astro';
+import SignTypeList from '../components/SignTypeList.astro';
+import { breadcrumbSchema } from '../lib/schema';
+import { pathFor, type Lang } from '../i18n/routes';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const fr = lang === 'fr';
+
+// DRAFT(fr)
+const c = fr
+  ? {
+      title: 'Enseignes',
+      description:
+        'Lettres lumineuses, logos DEL, enseignes de façade, néons, caissons et pylônes : ce que chaque type d’enseigne fait, et quand le choisir.',
+      lead: 'Chaque façade demande une enseigne différente. Voici les types que nous fabriquons, expliqués simplement, pour vous aider à choisir.',
+      b96: 'Votre enseigne est-elle conforme à la Loi 96?',
+      b96Text:
+        'Depuis le 1er juin 2025, le français doit occuper deux fois plus d’espace qu’une marque dans une autre langue sur les façades.',
+      b96Link: 'Lire le guide',
+    }
+  : {
+      title: 'Signs',
+      description:
+        'Channel letters, LED logos, fascia signs, neon, light boxes and pylons: what each sign type does and when to choose it.',
+      lead: 'Every storefront calls for a different sign. Here are the types we build, explained plainly, to help you choose.',
+      b96: 'Does your sign comply with Bill 96?',
+      b96Text:
+        'Since June 1, 2025, French text must take up twice the space of a trademark in another language on storefronts.',
+      b96Link: 'Read the guide',
+    };
+---
+
+<Base
+  title={c.title}
+  description={c.description}
+  schema={[
+    breadcrumbSchema([
+      { name: 'Medialux', path: pathFor('home', lang) },
+      { name: c.title, path: pathFor('signs', lang) },
+    ]),
+  ]}
+>
+  <PageIntro
+    lang={lang}
+    title={c.title}
+    lead={c.lead}
+    crumbs={[{ label: 'Medialux', href: pathFor('home', lang) }, { label: c.title }]}
+  />
+
+  <section class="section pt-12">
+    <div class="frame">
+      <SignTypeList lang={lang} headingLevel="h2" />
+    </div>
+  </section>
+
+  <section class="section pt-0" aria-labelledby="b96-title">
+    <div class="frame grid-12 items-end border-t border-ink pt-10">
+      <h2 id="b96-title" class="h2 col-span-12 lg:col-span-6">
+        {c.b96}
+      </h2>
+      <div class="col-span-12 lg:col-span-5 lg:col-start-8">
+        <p>{c.b96Text}</p>
+        <a href={pathFor('bill96', lang)} class="link mt-4 inline-block">
+          {c.b96Link}{' '}
+          <span class="arrow" aria-hidden="true">
+            →
+          </span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <CtaBlock lang={lang} />
+</Base>

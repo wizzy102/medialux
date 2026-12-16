@@ -53,7 +53,10 @@ export function initAllumage(): void {
     }
     wall.dataset.lights = 'on';
     if (reduced) return;
-    const parts = [...media.map(halo), ...[...lux, ...xs, 'l-i-dot'].flatMap((k) => [lit(k), halo(k)])];
+    const parts = [
+      ...media.map(halo),
+      ...[...lux, ...xs, 'l-i-dot'].flatMap((k) => [lit(k), halo(k)]),
+    ];
     gsap.set(parts, { opacity: 0 });
     powerOn(gsap.timeline(), 0);
   });

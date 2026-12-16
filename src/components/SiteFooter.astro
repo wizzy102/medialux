@@ -23,37 +23,56 @@ const year = new Date().getFullYear();
         <p class="mt-8 max-w-[34ch]">{u.footer.pitch}</p>
       </div>
 
-      <nav class="col-span-6 md:col-span-4 lg:col-span-2 lg:col-start-7" aria-label={u.footer.signs}>
+      <nav
+        class="col-span-6 md:col-span-4 lg:col-span-2 lg:col-start-7"
+        aria-label={u.footer.signs}
+      >
         <p class="label muted">{u.footer.signs}</p>
         <ul class="footer-list mt-4 space-y-1">
-          {
-            signTypes
-              .filter((s) => s.page)
-              .map((s) => (
-                <li>
-                  <a href={pathFor(s.route, lang)}>{s.name[lang]}</a>
-                </li>
-              ))
-          }
+          {signTypes
+            .filter((s) => s.page)
+            .map((s) => (
+              <li>
+                <a href={pathFor(s.route, lang)}>{s.name[lang]}</a>
+              </li>
+            ))}
         </ul>
       </nav>
 
       <nav class="col-span-6 md:col-span-4 lg:col-span-2" aria-label={u.footer.company}>
         <p class="label muted">{u.footer.company}</p>
         <ul class="footer-list mt-4 space-y-1">
-          <li><a href={pathFor('work', lang)}>{u.nav.work}</a></li>
-          <li><a href={pathFor('shop', lang)}>{u.nav.shop}</a></li>
-          <li><a href={pathFor('beyondSigns', lang)}>{u.footer.beyond}</a></li>
-          <li><a href={pathFor('bill96', lang)}>{u.footer.bill96}</a></li>
-          <li><a href={pathFor('faq', lang)}>{u.footer.faq}</a></li>
+          <li>
+            <a href={pathFor('work', lang)}>{u.nav.work}</a>
+          </li>
+          <li>
+            <a href={pathFor('shop', lang)}>{u.nav.shop}</a>
+          </li>
+          <li>
+            <a href={pathFor('beyondSigns', lang)}>{u.footer.beyond}</a>
+          </li>
+          <li>
+            <a href={pathFor('bill96', lang)}>{u.footer.bill96}</a>
+          </li>
+          <li>
+            <a href={pathFor('faq', lang)}>{u.footer.faq}</a>
+          </li>
         </ul>
       </nav>
 
       <div class="col-span-12 md:col-span-4 lg:col-span-2">
         <p class="label muted">{u.footer.contact}</p>
         <ul class="footer-list mt-4 space-y-1">
-          <li><a href={`tel:${site.phone.tel}`} data-track="phone_click">{site.phone.display}</a></li>
-          <li><a href={site.instagram.url} rel="noopener">{site.instagram.handle}</a></li>
+          <li>
+            <a href={`tel:${site.phone.tel}`} data-track="phone_click">
+              {site.phone.display}
+            </a>
+          </li>
+          <li>
+            <a href={site.instagram.url} rel="noopener">
+              {site.instagram.handle}
+            </a>
+          </li>
           <li class="pt-2">
             {site.address ?? <Todo lang={lang} what={lang === 'fr' ? 'adresse' : 'address'} />}
           </li>
@@ -63,9 +82,13 @@ const year = new Date().getFullYear();
 
     <hr class="rule mt-18" />
     <div class="mt-6 flex flex-wrap items-baseline justify-between gap-4">
-      <p class="label muted">© {year} {site.legalName} · {u.footer.rights}</p>
       <p class="label muted">
-        <a href={pathFor('privacy', lang)} class="no-underline hover:underline">{u.footer.privacy}</a>
+        © {year} {site.legalName} · {u.footer.rights}
+      </p>
+      <p class="label muted">
+        <a href={pathFor('privacy', lang)} class="no-underline hover:underline">
+          {u.footer.privacy}
+        </a>
         <span aria-hidden="true"> · </span>
         {u.footer.tagline}
       </p>

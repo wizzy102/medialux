@@ -68,18 +68,14 @@ const copy = {
         document.documentElement.classList.remove('intro-pending');
       }, 4500);
     }
-  } catch (e) {}
+  } catch {
+    // storage blocked: the sign is shown lit, without the intro
+  }
 </script>
 
 <section class="hero" aria-labelledby="hero-title">
   <div class="hero-wall" data-allumage data-lights="on">
-    <svg
-      class="hero-sign"
-      viewBox="-10 0 960 210"
-      role="img"
-      aria-label={copy.sign}
-      data-sign
-    >
+    <svg class="hero-sign" viewBox="-10 0 960 210" role="img" aria-label={copy.sign} data-sign>
       <defs>
         <filter id="hero-halo" x="-30%" y="-60%" width="160%" height="220%">
           <feGaussianBlur stdDeviation="6"></feGaussianBlur>
@@ -89,7 +85,14 @@ const copy = {
           <rect width="5" height="10" fill="#fff"></rect>
           <rect x="5" width="1" height="10" fill="#777"></rect>
         </pattern>
-        <mask id="hero-rib-mask" maskUnits="userSpaceOnUse" x="-10" y="-20" width="960" height="240">
+        <mask
+          id="hero-rib-mask"
+          maskUnits="userSpaceOnUse"
+          x="-10"
+          y="-20"
+          width="960"
+          height="240"
+        >
           <rect x="-10" y="-20" width="960" height="240" fill="url(#hero-ribs)"></rect>
         </mask>
         <clipPath id="hero-wipe">
@@ -100,30 +103,44 @@ const copy = {
       <!-- Halo thrown on the wall -->
       <g class="hero-halo" mask="url(#hero-rib-mask)">
         <g filter="url(#hero-halo)" fill="#F0A431">
-          {inkParts.map((k) => <path d={p[k]} data-halo={k} transform="translate(0 2)" />)}
-          {litParts.map((k) => <path d={p[k]} data-halo={k} />)}
+          {inkParts.map((k) => (
+            <path d={p[k]} data-halo={k} transform="translate(0 2)" />
+          ))}
+          {litParts.map((k) => (
+            <path d={p[k]} data-halo={k} />
+          ))}
         </g>
       </g>
 
       <!-- Shop drawing: faint outlines, then the router pass -->
       <g class="hero-outline-faint" fill="none">
-        {order.map((k) => <path d={p[k]} />)}
+        {order.map((k) => (
+          <path d={p[k]} />
+        ))}
       </g>
       <g class="hero-outline" fill="none">
-        {order.map((k) => <path d={p[k]} pathLength="1" data-route={k} />)}
+        {order.map((k) => (
+          <path d={p[k]} pathLength="1" data-route={k} />
+        ))}
       </g>
 
       <!-- Faces, laid on with a wipe -->
       <g clip-path="url(#hero-wipe)">
         <g class="hero-face-ink">
-          {inkParts.map((k) => <path d={p[k]} />)}
+          {inkParts.map((k) => (
+            <path d={p[k]} />
+          ))}
           <path d={p.kufic}></path>
         </g>
         <g class="hero-face-unlit">
-          {litParts.map((k) => <path d={p[k]} />)}
+          {litParts.map((k) => (
+            <path d={p[k]} />
+          ))}
         </g>
         <g class="hero-face-lit">
-          {litParts.map((k) => <path d={p[k]} data-lit={k} />)}
+          {litParts.map((k) => (
+            <path d={p[k]} data-lit={k} />
+          ))}
         </g>
       </g>
 
@@ -140,11 +157,12 @@ const copy = {
 
     <div class="hero-wall-foot">
       <button type="button" class="light-switch" aria-pressed="true" data-light-switch>
-        <span class="light-switch-rocker" aria-hidden="true"><span></span></span>
+        <span class="light-switch-rocker" aria-hidden="true">
+          <span></span>
+        </span>
         <span class="label">
-          <span data-when="on">{u.lightSwitch.off}</span><span data-when="off"
-            >{u.lightSwitch.on}</span
-          >
+          <span data-when="on">{u.lightSwitch.off}</span>
+          <span data-when="off">{u.lightSwitch.on}</span>
         </span>
         <span class="sr-only">{u.lightSwitch.label}</span>
       </button>
@@ -154,10 +172,14 @@ const copy = {
 
   <div class="frame hero-copy">
     <div class="grid-12 items-end">
-      <h1 id="hero-title" class="display-l col-span-12 lg:col-span-7">{copy.h1}</h1>
+      <h1 id="hero-title" class="display-l col-span-12 lg:col-span-7">
+        {copy.h1}
+      </h1>
       <div class="col-span-12 lg:col-span-4 lg:col-start-9">
         <p class="max-w-[34ch]">{copy.sub}</p>
-        <a href={pathFor('quote', lang)} class="btn btn-primary mt-6">{u.getQuote}</a>
+        <a href={pathFor('quote', lang)} class="btn btn-primary mt-6">
+          {u.getQuote}
+        </a>
       </div>
     </div>
   </div>

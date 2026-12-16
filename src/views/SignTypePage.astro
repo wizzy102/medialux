@@ -1,0 +1,239 @@
+---
+/** Sign type page (7.4). */
+import Base from '../layouts/Base.astro';
+import CtaBlock from '../components/CtaBlock.astro';
+import FaqList from '../components/FaqList.astro';
+import LetterAnatomy from '../components/LetterAnatomy.astro';
+import PageIntro from '../components/PageIntro.astro';
+import ProjectIndex from '../components/ProjectIndex.astro';
+import Photo from '../components/ui/Photo.astro';
+import SectionHead from '../components/ui/SectionHead.astro';
+import Todo from '../components/ui/Todo.astro';
+import type { SignType } from '../data/signTypes';
+import { getProjects } from '../lib/projects';
+import { breadcrumbSchema } from '../lib/schema';
+import { pathFor, type Lang } from '../i18n/routes';
+import { t } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  type: SignType;
+}
+
+const { lang, type } = Astro.props;
+const u = t(lang);
+const fr = lang === 'fr';
+const name = type.name[lang];
+const projects = (await getProjects()).filter((p) => p.data.signTypes.includes(type.id));
+const quoteHref = `${pathFor('quote', lang)}?type=${type.id}`;
+
+// DRAFT(fr)
+const c = fr
+  ? {
+      title: `${name} à Montréal`,
+      variants: 'Les options',
+      anatomy: 'Comment une lettre est faite',
+      choose: 'Quand les choisir',
+      pros: 'Pour',
+      cons: 'À considérer',
+      lifespan: 'durée de vie typique et consommation d’énergie, selon Medialux',
+      price: 'Ce qui fait varier le prix',
+      priceGap: 'fourchettes de prix, seulement si Medialux accepte de les publier',
+      work: 'Nos réalisations',
+      noWork: 'Les projets de ce type seront ajoutés avec les photos.',
+      faq: 'Questions fréquentes',
+      b96: 'Votre enseigne doit-elle être adaptée à la Loi 96?',
+      b96Link: 'Lire notre guide',
+      cta: `Une enseigne en ${name.toLowerCase()} pour votre façade?`,
+    }
+  : {
+      title: `${name} in Montreal`,
+      variants: 'The options',
+      anatomy: 'How a letter is made',
+      choose: 'When to choose them',
+      pros: 'For',
+      cons: 'To consider',
+      lifespan: 'typical lifespan and energy use, from Medialux',
+      price: 'What changes the price',
+      priceGap: 'price ranges, only if Medialux agrees to publish them',
+      work: 'Our work',
+      noWork: 'Projects of this type will be added with the photos.',
+      faq: 'Frequently asked questions',
+      b96: 'Does your sign need to change for Bill 96?',
+      b96Link: 'Read our guide',
+      cta: `${name} for your storefront?`,
+    };
+const description = `${type.short[lang]} ${type.intro[lang]}`.slice(0, 155).replace(/\s\S*$/, '…');
+let n = 0;
+const num = () => String(++n).padStart(2, '0');
+---
+
+<Base
+  title={c.title}
+  description={description}
+  schema={[
+    breadcrumbSchema([
+      { name: 'Medialux', path: pathFor('home', lang) },
+      { name: u.nav.signs, path: pathFor('signs', lang) },
+      { name, path: pathFor(type.route, lang) },
+    ]),
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Service',
+      serviceType: name,
+      provider: { '@id': 'https://medialux.ca/#business' },
+      areaServed: { '@type': 'State', name: 'Québec' },
+      description: type.short[lang],
+    },
+  ]}
+>
+  <PageIntro
+    lang={lang}
+    title={name}
+    lead={type.short[lang]}
+    crumbs={[
+      { label: 'Medialux', href: pathFor('home', lang) },
+      { label: u.nav.signs, href: pathFor('signs', lang) },
+      { label: name },
+    ]}
+  />
+
+  <section class="section pt-12">
+    <div class="frame grid-12 gap-y-10">
+      <p class="col-span-12 lg:col-span-6">{type.intro[lang]}</p>
+      <div class="col-span-12 lg:col-span-5 lg:col-start-8">
+        <Photo
+          lang={lang}
+          alt={type.photoCaption[lang]}
+          caption={type.photoCaption[lang]}
+          ratio="4/5"
+          tone="night"
+        />
+      </div>
+    </div>
+  </section>
+
+  {type.variants && (
+    <section class="section pt-0" aria-labelledby="variants">
+      <div class="frame">
+        <SectionHead number={num()} title={c.variants} id="variants" />
+        <dl class="grid-12 mt-10 gap-y-8">
+          {type.variants.map((v) => (
+            <div class="col-span-12 border-t border-[var(--rule)] pt-4 md:col-span-6 lg:col-span-4">
+              <dt class="h3">{v.name[lang]}</dt>
+              <dd class="mt-3 text-graphite">{v.text[lang]}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  )}
+
+  {type.id === 'channel-letters' && (
+    <section class="section surface-fog" aria-labelledby="anatomy-head">
+      <div class="frame">
+        <SectionHead number={num()} title={c.anatomy} id="anatomy-head" />
+        <div class="mt-10">
+          <LetterAnatomy lang={lang} mode="static" id="type-anatomy" />
+        </div>
+      </div>
+    </section>
+  )}
+
+  {type.choose && (
+    <section class="section" aria-labelledby="choose">
+      <div class="frame">
+        <SectionHead number={num()} title={c.choose} id="choose" />
+        <div class="grid-12 mt-10 gap-y-10">
+          <div class="prose col-span-12 md:col-span-6 lg:col-span-5">
+            <h3 class="label muted">{c.pros}</h3>
+            <ul>
+              {type.choose.pros[lang].map((x) => (
+                <li>{x}</li>
+              ))}
+            </ul>
+          </div>
+          <div class="prose col-span-12 md:col-span-6 lg:col-span-5 lg:col-start-7">
+            <h3 class="label muted">{c.cons}</h3>
+            <ul>
+              {type.choose.cons[lang].map((x) => (
+                <li>{x}</li>
+              ))}
+            </ul>
+          </div>
+          <div class="col-span-12">
+            <Todo lang={lang} what={c.lifespan} />
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {type.priceFactors && (
+    <section class="section pt-0" aria-labelledby="price">
+      <div class="frame">
+        <SectionHead number={num()} title={c.price} id="price" />
+        <ol class="mt-10 border-t border-ink">
+          {type.priceFactors[lang].map((f, i) => (
+            <li class="grid grid-cols-[3rem_1fr] border-b border-[var(--rule)] py-4">
+              <span class="label muted pt-1">{String(i + 1).padStart(2, '0')}</span>
+              <span class="h3">{f}</span>
+            </li>
+          ))}
+        </ol>
+        <div class="mt-6">
+          <Todo lang={lang} what={c.priceGap} />
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section pt-0" aria-labelledby="type-work">
+    <div class="frame">
+      <SectionHead number={num()} title={c.work} id="type-work" />
+      <div class="mt-10">
+        {projects.length > 0 ? (
+          <ProjectIndex
+            lang={lang}
+            projects={projects}
+            filters={false}
+            caption={`${c.work} : ${name}`}
+          />
+        ) : (
+          <p class="muted">{c.noWork}</p>
+        )}
+      </div>
+    </div>
+  </section>
+
+  {type.faq && type.faq.length > 0 && (
+    <section class="section pt-0" aria-labelledby="type-faq">
+      <div class="frame grid-12">
+        <div class="col-span-12 lg:col-span-4">
+          <h2 id="type-faq" class="h2">
+            {c.faq}
+          </h2>
+        </div>
+        <div class="col-span-12 mt-8 lg:col-span-8 lg:mt-0">
+          <FaqList items={type.faq.map((f) => ({ q: f.q[lang], a: f.a[lang] }))} lang={lang} />
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section pt-0" aria-label={c.b96}>
+    <div class="frame">
+      <p class="border-t border-ink pt-6">
+        <span class="h3">{c.b96}</span>
+        <a href={pathFor('bill96', lang)} class="link ml-2 whitespace-nowrap">
+          {c.b96Link}{' '}
+          <span class="arrow" aria-hidden="true">
+            →
+          </span>
+        </a>
+      </p>
+    </div>
+  </section>
+
+  <CtaBlock lang={lang} title={c.cta} quoteHref={quoteHref} />
+</Base>

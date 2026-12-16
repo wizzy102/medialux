@@ -9,12 +9,7 @@ type L = { fr: string; en: string };
 type LL = { fr: string[]; en: string[] };
 
 export type SignTypeId =
-  | 'channel-letters'
-  | 'led-logo'
-  | 'fascia'
-  | 'neon'
-  | 'light-boxes'
-  | 'pylons';
+  'channel-letters' | 'led-logo' | 'fascia' | 'neon' | 'light-boxes' | 'pylons';
 
 export interface SignType {
   id: SignTypeId;
@@ -194,15 +189,10 @@ export const signTypes: SignType[] = [
           'Votre symbole devient reconnaissable même sans texte.',
           'Fonctionne à l’intérieur comme à l’extérieur.',
         ],
-        en: [
-          'Your symbol becomes recognisable even without text.',
-          'Works indoors and outdoors.',
-        ],
+        en: ['Your symbol becomes recognisable even without text.', 'Works indoors and outdoors.'],
       },
       cons: {
-        fr: [
-          'Les logos très détaillés demandent d’être simplifiés pour rester lisibles de loin.',
-        ],
+        fr: ['Les logos très détaillés demandent d’être simplifiés pour rester lisibles de loin.'],
         en: ['Very detailed logos need simplifying to stay legible from a distance.'],
       },
     },
@@ -280,12 +270,13 @@ export const signTypes: SignType[] = [
           'Utilise l’espace prévu par l’immeuble pour l’affichage.',
           'Plusieurs niveaux de budget possibles.',
         ],
-        en: ['Uses the space the building sets aside for signage.', 'Works at several budget levels.'],
+        en: [
+          'Uses the space the building sets aside for signage.',
+          'Works at several budget levels.',
+        ],
       },
       cons: {
-        fr: [
-          'Les dimensions sont souvent imposées par le propriétaire et la municipalité.',
-        ],
+        fr: ['Les dimensions sont souvent imposées par le propriétaire et la municipalité.'],
         en: ['Dimensions are often set by the landlord and the city.'],
       },
     },

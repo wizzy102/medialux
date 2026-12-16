@@ -11,21 +11,21 @@ export const defaultLang: Lang = 'fr';
 
 export const routes = {
   home: { fr: '/', en: '/en/' },
-  work: { fr: '/realisations', en: '/en/work' },
-  signs: { fr: '/enseignes', en: '/en/signs' },
-  channelLetters: { fr: '/enseignes/lettres-lumineuses', en: '/en/signs/channel-letters' },
-  ledLogo: { fr: '/enseignes/logos-lumineux-del', en: '/en/signs/led-logo-signs' },
-  fascia: { fr: '/enseignes/enseignes-de-facade', en: '/en/signs/fascia-signs' },
-  neon: { fr: '/enseignes/neon', en: '/en/signs/neon-signs' },
-  lightBoxes: { fr: '/enseignes/caissons-lumineux', en: '/en/signs/light-boxes' },
-  pylons: { fr: '/enseignes/pylones', en: '/en/signs/pylons' },
-  shop: { fr: '/atelier', en: '/en/shop' },
-  beyondSigns: { fr: '/au-dela-de-l-enseigne', en: '/en/beyond-signs' },
-  bill96: { fr: '/loi-96-enseignes', en: '/en/bill-96-signs' },
-  quote: { fr: '/soumission', en: '/en/quote' },
-  contact: { fr: '/contact', en: '/en/contact' },
-  faq: { fr: '/faq', en: '/en/faq' },
-  privacy: { fr: '/confidentialite', en: '/en/privacy' },
+  work: { fr: '/realisations/', en: '/en/work/' },
+  signs: { fr: '/enseignes/', en: '/en/signs/' },
+  channelLetters: { fr: '/enseignes/lettres-lumineuses/', en: '/en/signs/channel-letters/' },
+  ledLogo: { fr: '/enseignes/logos-lumineux-del/', en: '/en/signs/led-logo-signs/' },
+  fascia: { fr: '/enseignes/enseignes-de-facade/', en: '/en/signs/fascia-signs/' },
+  neon: { fr: '/enseignes/neon/', en: '/en/signs/neon-signs/' },
+  lightBoxes: { fr: '/enseignes/caissons-lumineux/', en: '/en/signs/light-boxes/' },
+  pylons: { fr: '/enseignes/pylones/', en: '/en/signs/pylons/' },
+  shop: { fr: '/atelier/', en: '/en/shop/' },
+  beyondSigns: { fr: '/au-dela-de-l-enseigne/', en: '/en/beyond-signs/' },
+  bill96: { fr: '/loi-96-enseignes/', en: '/en/bill-96-signs/' },
+  quote: { fr: '/soumission/', en: '/en/quote/' },
+  contact: { fr: '/contact/', en: '/en/contact/' },
+  faq: { fr: '/faq/', en: '/en/faq/' },
+  privacy: { fr: '/confidentialite/', en: '/en/privacy/' },
 } as const satisfies Record<string, Record<Lang, string>>;
 
 export type RouteKey = keyof typeof routes;
@@ -48,15 +48,13 @@ function normalize(pathname: string): string {
 export function alternateFor(pathname: string, target: Lang): string {
   const current = normalize(pathname);
   for (const pair of Object.values(routes)) {
-    const fr = normalize(pair.fr);
-    const en = normalize(pair.en);
-    if (current === fr || current === en) return pair[target];
-    // Project case pages: /realisations/<slug> <-> /en/work/<slug>
-    if (current.startsWith(`${fr}/`) && pair === routes.work && target === 'en') {
-      return `${pair.en}${current.slice(fr.length)}`;
-    }
-    if (current.startsWith(`${en}/`) && pair === routes.work && target === 'fr') {
-      return `${pair.fr}${current.slice(en.length)}`;
+    if (current === normalize(pair.fr) || current === normalize(pair.en)) return pair[target];
+  }
+  // Project case pages share their slug: /realisations/<slug>/ <-> /en/work/<slug>/
+  for (const lang of Object.keys(languages) as Lang[]) {
+    const base = normalize(routes.work[lang]);
+    if (current.startsWith(`${base}/`)) {
+      return `${routes.work[target]}${current.slice(base.length + 1)}/`;
     }
   }
   return routes.home[target];

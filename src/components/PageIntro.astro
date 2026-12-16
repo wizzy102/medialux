@@ -1,0 +1,53 @@
+---
+/** Top of an inner page: breadcrumb in mono, the h1, an optional lead paragraph. Left-aligned. */
+import type { Lang } from '../i18n/routes';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  lead?: string;
+  crumbs?: { label: string; href?: string }[];
+  size?: 'display-xl' | 'display-l';
+}
+
+const { lang, title, lead, crumbs = [], size = 'display-l' } = Astro.props;
+---
+
+<header class="frame page-intro">
+  {crumbs.length > 0 && (
+    <nav aria-label={lang === 'fr' ? 'Fil d’Ariane' : 'Breadcrumb'} class="mb-8">
+      <ol class="label muted flex flex-wrap gap-x-2">
+        {crumbs.map((c, i) => (
+          <li class="flex gap-x-2">
+            {c.href ? (
+              <a href={c.href} class="hover:text-ink">
+                {c.label}
+              </a>
+            ) : (
+              <span aria-current="page">{c.label}</span>
+            )}
+            {i < crumbs.length - 1 && <span aria-hidden="true">/</span>}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )}
+  <div class="grid-12 items-end">
+    <h1 class:list={[size, 'col-span-12 lg:col-span-9']}>{title}</h1>
+    <slot name="aside" />
+  </div>
+  {lead && <p class="lead mt-8 max-w-[52ch]">{lead}</p>}
+  <slot />
+  <hr class="rule-strong mt-12" />
+</header>
+
+<style>
+  .page-intro {
+    padding-top: clamp(40px, 6vw, 96px);
+  }
+
+  .lead {
+    font-size: clamp(1.1875rem, 1.1rem + 0.4vw, 1.4375rem);
+    line-height: 1.45;
+  }
+</style>

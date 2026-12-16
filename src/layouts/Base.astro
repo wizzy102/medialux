@@ -51,40 +51,36 @@ const fullTitle = title === 'Medialux' ? title : `${title} · Medialux`;
       crossorigin="anonymous"
     />
     {description && <meta name="description" content={description} />}
-    {
-      internal ? (
-        <meta name="robots" content="noindex, nofollow" />
-      ) : (
-        <>
-          <link rel="canonical" href={canonical} />
-          <link rel="alternate" hreflang="fr-CA" href={frUrl} />
-          <link rel="alternate" hreflang="en-CA" href={enUrl} />
-          <link rel="alternate" hreflang="x-default" href={frUrl} />
-          <meta property="og:type" content="website" />
-          <meta property="og:title" content={fullTitle} />
-          {description && <meta property="og:description" content={description} />}
-          <meta property="og:url" content={canonical} />
-          <meta property="og:locale" content={lang === 'fr' ? 'fr_CA' : 'en_CA'} />
-          <meta property="og:site_name" content="Medialux" />
-        </>
-      )
-    }
-    {
-      schema.map((s) => (
-        <script type="application/ld+json" set:html={JSON.stringify(s)} is:inline />
-      ))
-    }
+    {internal ? (
+      <meta name="robots" content="noindex, nofollow" />
+    ) : (
+      <>
+        <link rel="canonical" href={canonical} />
+        <link rel="alternate" hreflang="fr-CA" href={frUrl} />
+        <link rel="alternate" hreflang="en-CA" href={enUrl} />
+        <link rel="alternate" hreflang="x-default" href={frUrl} />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content={fullTitle} />
+        {description && <meta property="og:description" content={description} />}
+        <meta property="og:url" content={canonical} />
+        <meta property="og:locale" content={lang === 'fr' ? 'fr_CA' : 'en_CA'} />
+        <meta property="og:site_name" content="Medialux" />
+      </>
+    )}
+    {schema.map((s) => (
+      <script type="application/ld+json" set:html={JSON.stringify(s)} is:inline />
+    ))}
     <slot name="head" />
   </head>
   <body class:list={{ 'has-call-bar': !bare }}>
-    <a href="#main" class="skip-link">{u.skip}</a>
-    {
-      site.demo && !bare && (
-        <div class="demo-banner">
-          <p class="frame label text-graphite">{u.demoBanner}</p>
-        </div>
-      )
-    }
+    <a href="#main" class="skip-link">
+      {u.skip}
+    </a>
+    {site.demo && !bare && (
+      <div class="demo-banner">
+        <p class="frame label text-graphite">{u.demoBanner}</p>
+      </div>
+    )}
     {!bare && <SiteHeader lang={lang} />}
     <main id="main" tabindex="-1">
       <slot />

@@ -30,11 +30,15 @@ const quoteHref = Astro.props.quoteHref ?? pathFor('quote', lang);
 <section class="section surface-fog" aria-labelledby="cta-title">
   <div class="frame">
     <div class="grid-12 items-end">
-      <h2 id="cta-title" class="display-l col-span-12 lg:col-span-8">{title}</h2>
+      <h2 id="cta-title" class="display-l col-span-12 lg:col-span-8">
+        {title}
+      </h2>
       <div class="col-span-12 lg:col-span-4">
         <p>{text}</p>
         <div class="mt-6 flex flex-wrap items-center gap-6">
-          <a href={quoteHref} class="btn btn-primary">{u.getQuote}</a>
+          <a href={quoteHref} class="btn btn-primary">
+            {u.getQuote}
+          </a>
           <a href={`tel:${site.phone.tel}`} class="link" data-track="phone_click">
             {site.phone.display}
           </a>

@@ -37,29 +37,31 @@ const isCurrent = (key: RouteKey) => {
 
     <nav aria-label={u.nav.main} class="hidden items-center gap-8 lg:flex">
       <ul class="flex items-center gap-7">
-        {
-          links.map((l) => (
-            <li>
-              <a
-                href={pathFor(l.key, lang)}
-                class="nav-link"
-                aria-current={isCurrent(l.key) ? 'page' : undefined}
-              >
-                <span class="nav-num">{l.n}</span>
-                {l.label}
-              </a>
-            </li>
-          ))
-        }
+        {links.map((l) => (
+          <li>
+            <a
+              href={pathFor(l.key, lang)}
+              class="nav-link"
+              aria-current={isCurrent(l.key) ? 'page' : undefined}
+            >
+              <span class="nav-num">{l.n}</span>
+              {l.label}
+            </a>
+          </li>
+        ))}
       </ul>
       <a
         href={alternateFor(Astro.url.pathname, other)}
         class="lang-switch"
         lang={other === 'fr' ? 'fr-CA' : 'en-CA'}
         hreflang={other === 'fr' ? 'fr-CA' : 'en-CA'}
-        aria-label={u.nav.langSwitchLabel}>{other.toUpperCase()}</a
+        aria-label={u.nav.langSwitchLabel}
       >
-      <a href={pathFor('quote', lang)} class="btn btn-primary">{u.nav.quote}</a>
+        {other.toUpperCase()}
+      </a>
+      <a href={pathFor('quote', lang)} class="btn btn-primary">
+        {u.nav.quote}
+      </a>
     </nav>
 
     <div class="flex items-center gap-4 lg:hidden">
@@ -68,46 +70,61 @@ const isCurrent = (key: RouteKey) => {
         class="lang-switch"
         lang={other === 'fr' ? 'fr-CA' : 'en-CA'}
         hreflang={other === 'fr' ? 'fr-CA' : 'en-CA'}
-        aria-label={u.nav.langSwitchLabel}>{other.toUpperCase()}</a
+        aria-label={u.nav.langSwitchLabel}
       >
+        {other.toUpperCase()}
+      </a>
       <button
         type="button"
         class="link"
         aria-expanded="false"
         aria-controls="menu-panel"
-        data-menu-open>{u.nav.menu}</button
+        data-menu-open
       >
+        {u.nav.menu}
+      </button>
     </div>
   </div>
 </header>
 
-<div id="menu-panel" class="menu-panel" data-menu-panel role="dialog" aria-modal="true" aria-label={u.nav.menu}>
+<div
+  id="menu-panel"
+  class="menu-panel"
+  data-menu-panel
+  role="dialog"
+  aria-modal="true"
+  aria-label={u.nav.menu}
+>
   <div class="frame">
     <div class="site-header-inner">
       <Logo variant="compact" title="Medialux" class="h-[26px] w-auto" />
-      <button type="button" class="link" data-menu-close>{u.nav.close}</button>
+      <button type="button" class="link" data-menu-close>
+        {u.nav.close}
+      </button>
     </div>
     <nav aria-label={u.nav.main} class="mt-8">
       <ul>
-        {
-          links.map((l) => (
-            <li>
-              <a
-                href={pathFor(l.key, lang)}
-                class="menu-link"
-                aria-current={isCurrent(l.key) ? 'page' : undefined}
-              >
-                <span class="nav-num">{l.n}</span>
-                {l.label}
-              </a>
-            </li>
-          ))
-        }
+        {links.map((l) => (
+          <li>
+            <a
+              href={pathFor(l.key, lang)}
+              class="menu-link"
+              aria-current={isCurrent(l.key) ? 'page' : undefined}
+            >
+              <span class="nav-num">{l.n}</span>
+              {l.label}
+            </a>
+          </li>
+        ))}
       </ul>
     </nav>
     <div class="mt-10 flex flex-wrap items-center gap-6 pb-12">
-      <a href={pathFor('quote', lang)} class="btn btn-primary">{u.getQuote}</a>
-      <a href="tel:+15149174723" class="link">514 917 4723</a>
+      <a href={pathFor('quote', lang)} class="btn btn-primary">
+        {u.getQuote}
+      </a>
+      <a href="tel:+15149174723" class="link">
+        514 917 4723
+      </a>
     </div>
   </div>
 </div>
@@ -125,7 +142,8 @@ const isCurrent = (key: RouteKey) => {
       requestAnimationFrame(() => {
         const y = window.scrollY;
         const goingDown = y > lastY && y > 120;
-        header.dataset.hidden = goingDown && !header.contains(document.activeElement) ? 'true' : 'false';
+        header.dataset.hidden =
+          goingDown && !header.contains(document.activeElement) ? 'true' : 'false';
         lastY = y;
         ticking = false;
       });

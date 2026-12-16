@@ -1,0 +1,171 @@
+---
+/** Contact (7.7). Only the phone number and Instagram are confirmed; the rest shows as gaps. */
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import TextField from '../components/ui/TextField.astro';
+import Todo from '../components/ui/Todo.astro';
+import { site } from '../data/site';
+import { pathFor, type Lang } from '../i18n/routes';
+import { t } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const u = t(lang);
+const fr = lang === 'fr';
+
+// DRAFT(fr)
+const c = fr
+  ? {
+      title: 'Nous joindre',
+      description:
+        'Appelez Medialux au 514 917 4723 ou écrivez-nous pour une enseigne lumineuse, un logo DEL, une façade ou un néon au Québec.',
+      lead: 'Le plus rapide : un appel. Pour une soumission, le formulaire nous donne tout ce qu’il faut.',
+      phone: 'Téléphone',
+      email: 'Courriel',
+      address: 'Atelier',
+      hours: 'Heures',
+      whatsapp: 'Texto ou WhatsApp',
+      social: 'Instagram',
+      map: 'Carte',
+      mapGap: 'image de carte vers Google Maps, une fois l’adresse confirmée',
+      form: 'Un message',
+      formLead:
+        'Pour une question générale. Pour un prix, utilisez plutôt la demande de soumission.',
+      name: 'Nom',
+      contact: 'Courriel ou téléphone',
+      message: 'Message',
+      send: 'Envoyer',
+      sent: 'Merci. Version de présentation : le message n’a pas été envoyé.',
+      required: 'Ce champ est obligatoire.',
+    }
+  : {
+      title: 'Contact',
+      description:
+        'Call Medialux at 514 917 4723 or write to us about a lit sign, LED logo, fascia or neon sign in Quebec.',
+      lead: 'The fastest way is a call. For a quote, the form gives us everything we need.',
+      phone: 'Phone',
+      email: 'Email',
+      address: 'Shop',
+      hours: 'Hours',
+      whatsapp: 'Text or WhatsApp',
+      social: 'Instagram',
+      map: 'Map',
+      mapGap: 'map image linking to Google Maps, once the address is confirmed',
+      form: 'Send a message',
+      formLead: 'For a general question. For a price, use the quote request instead.',
+      name: 'Name',
+      contact: 'Email or phone',
+      message: 'Message',
+      send: 'Send',
+      sent: 'Thank you. Presentation version: the message was not sent.',
+      required: 'This field is required.',
+    };
+const gap = fr ? 'à confirmer' : 'to confirm';
+---
+
+<Base title={c.title} description={c.description}>
+  <PageIntro
+    lang={lang}
+    title={c.title}
+    lead={c.lead}
+    crumbs={[{ label: 'Medialux', href: pathFor('home', lang) }, { label: c.title }]}
+  />
+
+  <section class="section pt-12">
+    <div class="frame grid-12 gap-y-16">
+      <div class="col-span-12 lg:col-span-6">
+        <dl class="spec-sheet">
+          <dt class="label muted">{c.phone}</dt>
+          <dd>
+            <a href={`tel:${site.phone.tel}`} class="h3" data-track="phone_click">
+              {site.phone.display}
+            </a>
+          </dd>
+          <dt class="label muted">{c.email}</dt>
+          <dd>
+            {site.email ? (
+              <a href={`mailto:${site.email}`}>{site.email}</a>
+            ) : (
+              <Todo lang={lang} what={gap} />
+            )}
+          </dd>
+          <dt class="label muted">{c.whatsapp}</dt>
+          <dd>
+            <Todo lang={lang} what={gap} />
+          </dd>
+          <dt class="label muted">{c.address}</dt>
+          <dd>{site.address ?? <Todo lang={lang} what={gap} />}</dd>
+          <dt class="label muted">{c.hours}</dt>
+          <dd>{site.hours ?? <Todo lang={lang} what={gap} />}</dd>
+          <dt class="label muted">{c.social}</dt>
+          <dd>
+            <a href={site.instagram.url} rel="noopener">
+              {site.instagram.handle}
+            </a>
+          </dd>
+        </dl>
+        <div class="mt-10">
+          <p class="label muted">{c.map}</p>
+          <div class="mt-3">
+            <Todo lang={lang} what={c.mapGap} block />
+          </div>
+        </div>
+        <a href={pathFor('quote', lang)} class="btn btn-primary mt-10">
+          {u.getQuote}
+        </a>
+      </div>
+
+      <div class="col-span-12 lg:col-span-5 lg:col-start-8">
+        <h2 class="h2">{c.form}</h2>
+        <p class="muted mt-3">{c.formLead}</p>
+        <form
+          class="mt-8 grid gap-6"
+          action="/api/contact"
+          method="post"
+          data-contact-form
+          data-sent={c.sent}
+          data-required={c.required}
+          novalidate
+        >
+          <TextField id="c-name" name="name" label={c.name} required autocomplete="name" />
+          <TextField
+            id="c-contact"
+            name="contact"
+            label={c.contact}
+            required
+            autocomplete="email"
+          />
+          <TextField id="c-message" name="message" label={c.message} required multiline rows={5} />
+          <div>
+            <button type="submit" class="btn btn-primary">
+              {c.send}
+            </button>
+          </div>
+          <p class="field-help" role="status" data-status></p>
+        </form>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    let ok = true;
+    for (const el of form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[required]')) {
+      const empty = !el.value.trim();
+      el.toggleAttribute('aria-invalid', empty);
+      if (empty) {
+        if (ok) el.focus();
+        ok = false;
+      }
+    }
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    status.textContent = ok ? (form.dataset.sent ?? '') : (form.dataset.required ?? '');
+    if (ok) form.reset();
+  });
+</script>

@@ -1,0 +1,551 @@
+---
+/**
+ * Quote form (Section 10). Without JS it is one long form. With JS it becomes 4 steps
+ * ("Étape 2 sur 4" in mono), validates each step inline with text errors, and keeps what
+ * was typed in sessionStorage. The backend (POST /api/quote, Turnstile, R2, Resend) comes
+ * later: in the presentation build, sending shows the thank-you state without sending.
+ */
+import TextField from './ui/TextField.astro';
+import { site } from '../data/site';
+import { signTypes } from '../data/signTypes';
+import { pathFor, type Lang } from '../i18n/routes';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const fr = lang === 'fr';
+const opt = fr ? 'facultatif' : 'optional';
+
+// DRAFT(fr)
+const L = fr
+  ? {
+      step: 'Étape',
+      of: 'sur',
+      s1: 'Quel genre d’enseigne?',
+      s2: 'Votre façade',
+      s3: 'Échéance et budget',
+      s4: 'Vos coordonnées',
+      notSure: 'Je ne sais pas encore',
+      also: 'J’ai aussi besoin de…',
+      alsoOpts: [
+        ['logo', 'Un logo ou un nouveau design'],
+        ['bill96', 'Une vérification Loi 96 de mon enseigne actuelle'],
+        ['vinyl', 'Un lettrage de véhicule ou de vitrine'],
+      ],
+      business: 'Nom du commerce',
+      address: 'Adresse ou ville',
+      addressHelp: 'Pour savoir où se trouve la façade et quels permis s’appliquent.',
+      photos: 'Photos de la façade (1 à 5)',
+      photosHelp:
+        'Une photo de face, prise de l’autre côté de la rue, suffit pour commencer. 10 Mo maximum par fichier.',
+      logo: 'Votre logo',
+      logoHelp: 'AI, PDF, SVG ou PNG.',
+      width: 'Largeur approximative de l’enseigne',
+      widthHelp: 'Par exemple : 4 m, ou 12 pi. Laissez vide si vous ne savez pas.',
+      when: 'Quand voulez-vous l’enseigne?',
+      whenOpts: [
+        ['month', 'D’ici un mois'],
+        ['quarter', 'Dans 1 à 3 mois'],
+        ['exploring', 'Je me renseigne'],
+      ],
+      budget: 'Budget approximatif',
+      budgetOpts: [
+        ['', 'Je préfère ne pas le dire'],
+        ['lt3k', 'Moins de 3 000 $'],
+        ['3-7k', '3 000 $ à 7 000 $'],
+        ['7-15k', '7 000 $ à 15 000 $'],
+        ['gt15k', 'Plus de 15 000 $'],
+      ],
+      landlord: 'Le propriétaire de l’immeuble a-t-il approuvé l’enseigne?',
+      landlordOpts: [
+        ['yes', 'Oui'],
+        ['not-yet', 'Pas encore'],
+        ['unsure', 'Je ne sais pas'],
+      ],
+      name: 'Votre nom',
+      phone: 'Téléphone',
+      email: 'Courriel',
+      contactBy: 'Comment préférez-vous qu’on vous joigne?',
+      contactOpts: [
+        ['call', 'Appel'],
+        ['text', 'Texto'],
+        ['email', 'Courriel'],
+      ],
+      message: 'Autre chose à nous dire?',
+      next: 'Continuer',
+      back: 'Retour',
+      send: 'Envoyer la demande',
+      required: 'Ce champ est obligatoire.',
+      pick: 'Choisissez une option.',
+      badEmail: 'Ce courriel ne semble pas complet (exemple : nom@domaine.ca).',
+      badPhone: 'Entrez un numéro de 10 chiffres.',
+      tooMany: 'Cinq photos au maximum.',
+      tooBig: 'Un fichier dépasse 10 Mo.',
+      privacy: 'Nous utilisons ces renseignements seulement pour vous préparer une soumission.',
+      privacyLink: 'Politique de confidentialité',
+      thanks: 'Merci, votre demande est prête.',
+      thanksText: 'Nous vous répondrons avec un design et un prix.',
+      replyGap: 'délai de réponse (par exemple « en un jour ouvrable »)',
+      demo: 'Version de présentation : la demande n’a pas été envoyée. L’envoi sera branché avant la mise en ligne.',
+      urgent: 'Pressé? Appelez-nous au',
+      errorTag: 'Erreur',
+    }
+  : {
+      step: 'Step',
+      of: 'of',
+      s1: 'What kind of sign?',
+      s2: 'Your storefront',
+      s3: 'Timing and budget',
+      s4: 'Your contact details',
+      notSure: 'Not sure yet',
+      also: 'I also need…',
+      alsoOpts: [
+        ['logo', 'A logo or a new design'],
+        ['bill96', 'A Bill 96 check of my existing sign'],
+        ['vinyl', 'A vehicle wrap or window vinyl'],
+      ],
+      business: 'Business name',
+      address: 'Street address or city',
+      addressHelp: 'So we know where the storefront is and which permits apply.',
+      photos: 'Photos of the storefront (1 to 5)',
+      photosHelp:
+        'One straight-on photo, taken from across the street, is enough to start. 10 MB max per file.',
+      logo: 'Your logo',
+      logoHelp: 'AI, PDF, SVG or PNG.',
+      width: 'Approximate sign width',
+      widthHelp: 'For example: 4 m, or 12 ft. Leave empty if you don’t know.',
+      when: 'When do you want the sign?',
+      whenOpts: [
+        ['month', 'Within a month'],
+        ['quarter', 'In 1 to 3 months'],
+        ['exploring', 'Just exploring'],
+      ],
+      budget: 'Approximate budget',
+      budgetOpts: [
+        ['', 'I’d rather not say'],
+        ['lt3k', 'Under $3,000'],
+        ['3-7k', '$3,000 to $7,000'],
+        ['7-15k', '$7,000 to $15,000'],
+        ['gt15k', 'Over $15,000'],
+      ],
+      landlord: 'Has the landlord approved the sign?',
+      landlordOpts: [
+        ['yes', 'Yes'],
+        ['not-yet', 'Not yet'],
+        ['unsure', 'Not sure'],
+      ],
+      name: 'Your name',
+      phone: 'Phone',
+      email: 'Email',
+      contactBy: 'How should we reach you?',
+      contactOpts: [
+        ['call', 'Call'],
+        ['text', 'Text'],
+        ['email', 'Email'],
+      ],
+      message: 'Anything else we should know?',
+      next: 'Continue',
+      back: 'Back',
+      send: 'Send request',
+      required: 'This field is required.',
+      pick: 'Choose an option.',
+      badEmail: 'This email doesn’t look complete (example: name@domain.ca).',
+      badPhone: 'Enter a 10-digit number.',
+      tooMany: 'Five photos at most.',
+      tooBig: 'A file is over 10 MB.',
+      privacy: 'We only use this information to prepare your quote.',
+      privacyLink: 'Privacy policy',
+      thanks: 'Thank you, your request is ready.',
+      thanksText: 'We’ll come back with a design and a price.',
+      replyGap: 'reply time (for example “within one business day”)',
+      demo: 'Presentation version: the request was not sent. Sending will be connected before launch.',
+      urgent: 'In a hurry? Call us at',
+      errorTag: 'Error',
+    };
+
+const types = [
+  ...signTypes.map((s) => ({ value: s.id, label: s.name[lang] })),
+  { value: 'unsure', label: L.notSure },
+];
+const steps = [L.s1, L.s2, L.s3, L.s4];
+const msgs = {
+  required: L.required,
+  pick: L.pick,
+  badEmail: L.badEmail,
+  badPhone: L.badPhone,
+  tooMany: L.tooMany,
+  tooBig: L.tooBig,
+  errorTag: L.errorTag,
+};
+---
+
+<div
+  class="quote"
+  data-quote
+  data-msgs={JSON.stringify(msgs)}
+  data-demo={site.demo ? '' : undefined}
+>
+  <form
+    action="/api/quote"
+    method="post"
+    enctype="multipart/form-data"
+    novalidate
+    class="quote-form"
+    data-lang={lang}
+  >
+    <input type="hidden" name="lang" value={lang} />
+
+    <!-- Step 1 -->
+    <fieldset class="quote-step" data-step="1">
+      <legend class="quote-legend">
+        <span class="label muted" data-progress>
+          {L.step} 1 {L.of} 4
+        </span>
+        <span class="h2 block">{steps[0]}</span>
+      </legend>
+      <div
+        class="mt-8"
+        data-group="signType"
+        role="radiogroup"
+        aria-label={steps[0]}
+        aria-required="true"
+      >
+        <div class="type-grid">
+          {types.map((tp) => (
+            <label class="type-card">
+              <input type="radio" name="signType" value={tp.value} required />
+              <span>{tp.label}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+      <fieldset class="fieldset mt-10">
+        <legend class="field-label">
+          {L.also} <span class="field-optional">({opt})</span>
+        </legend>
+        <div class="mt-1">
+          {L.alsoOpts.map(([v, l]) => (
+            <label class="choice">
+              <input type="checkbox" name="also" value={v} />
+              <span>{l}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    </fieldset>
+
+    <!-- Step 2 -->
+    <fieldset class="quote-step" data-step="2">
+      <legend class="quote-legend">
+        <span class="label muted" data-progress>
+          {L.step} 2 {L.of} 4
+        </span>
+        <span class="h2 block">{steps[1]}</span>
+      </legend>
+      <div class="quote-fields">
+        <TextField
+          id="q-business"
+          name="business"
+          label={L.business}
+          required
+          autocomplete="organization"
+        />
+        <TextField
+          id="q-address"
+          name="address"
+          label={L.address}
+          help={L.addressHelp}
+          required
+          autocomplete="street-address"
+        />
+        <div class="field">
+          <label for="q-photos" class="field-label">
+            {L.photos}
+          </label>
+          <input
+            id="q-photos"
+            name="photos"
+            type="file"
+            accept="image/*"
+            multiple
+            required
+            class="input file-input"
+            aria-describedby="q-photos-help"
+            data-max-files="5"
+            data-max-size="10485760"
+          />
+          <p id="q-photos-help" class="field-help">
+            {L.photosHelp}
+          </p>
+        </div>
+        <div class="field">
+          <label for="q-logo" class="field-label">
+            {L.logo} <span class="field-optional">({opt})</span>
+          </label>
+          <input
+            id="q-logo"
+            name="logo"
+            type="file"
+            accept=".ai,.pdf,.svg,.png,application/pdf,image/svg+xml,image/png"
+            class="input file-input"
+            aria-describedby="q-logo-help"
+            data-max-size="10485760"
+          />
+          <p id="q-logo-help" class="field-help">
+            {L.logoHelp}
+          </p>
+        </div>
+        <TextField
+          id="q-width"
+          name="width"
+          label={L.width}
+          help={L.widthHelp}
+          optionalLabel={opt}
+        />
+      </div>
+    </fieldset>
+
+    <!-- Step 3 -->
+    <fieldset class="quote-step" data-step="3">
+      <legend class="quote-legend">
+        <span class="label muted" data-progress>
+          {L.step} 3 {L.of} 4
+        </span>
+        <span class="h2 block">{steps[2]}</span>
+      </legend>
+      <div class="quote-fields">
+        <fieldset class="fieldset" data-group="timing">
+          <legend class="field-label">{L.when}</legend>
+          <div class="mt-1">
+            {L.whenOpts.map(([v, l]) => (
+              <label class="choice">
+                <input type="radio" name="timing" value={v} required />
+                <span>{l}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <div class="field">
+          <label for="q-budget" class="field-label">
+            {L.budget} <span class="field-optional">({opt})</span>
+          </label>
+          <select id="q-budget" name="budget" class="input">
+            {L.budgetOpts.map(([v, l]) => (
+              <option value={v}>{l}</option>
+            ))}
+          </select>
+        </div>
+        <fieldset class="fieldset" data-group="landlord">
+          <legend class="field-label">{L.landlord}</legend>
+          <div class="mt-1">
+            {L.landlordOpts.map(([v, l]) => (
+              <label class="choice">
+                <input type="radio" name="landlord" value={v} required />
+                <span>{l}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </div>
+    </fieldset>
+
+    <!-- Step 4 -->
+    <fieldset class="quote-step" data-step="4">
+      <legend class="quote-legend">
+        <span class="label muted" data-progress>
+          {L.step} 4 {L.of} 4
+        </span>
+        <span class="h2 block">{steps[3]}</span>
+      </legend>
+      <div class="quote-fields">
+        <TextField id="q-name" name="name" label={L.name} required autocomplete="name" />
+        <TextField
+          id="q-phone"
+          name="phone"
+          type="tel"
+          label={L.phone}
+          required
+          autocomplete="tel"
+          inputmode="tel"
+        />
+        <TextField
+          id="q-email"
+          name="email"
+          type="email"
+          label={L.email}
+          required
+          autocomplete="email"
+        />
+        <fieldset class="fieldset" data-group="contactBy">
+          <legend class="field-label">{L.contactBy}</legend>
+          <div class="mt-1">
+            {L.contactOpts.map(([v, l], i) => (
+              <label class="choice">
+                <input type="radio" name="contactBy" value={v} checked={i === 0} />
+                <span>{l}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <TextField
+          id="q-message"
+          name="message"
+          label={L.message}
+          multiline
+          rows={4}
+          optionalLabel={opt}
+        />
+        <p class="field-help">
+          {L.privacy}
+          <a href={pathFor('privacy', lang)}>{L.privacyLink}</a>
+        </p>
+      </div>
+    </fieldset>
+
+    <div class="quote-nav">
+      <button type="button" class="link quote-back" data-back hidden>
+        ← {L.back}
+      </button>
+      <button type="button" class="btn btn-primary" data-next hidden>
+        {L.next}
+      </button>
+      <button type="submit" class="btn btn-primary" data-submit>
+        {L.send}
+      </button>
+    </div>
+  </form>
+
+  <div class="quote-thanks" data-thanks hidden tabindex="-1">
+    <p class="label muted">
+      {L.step} 4 {L.of} 4 · ✓
+    </p>
+    <h2 class="display-l mt-4">{L.thanks}</h2>
+    <p class="mt-6 max-w-[46ch]">{L.thanksText}</p>
+    <p class="mt-4">
+      <span class="todo">
+        <span class="todo-tag">{fr ? 'À confirmer' : 'To confirm'}</span>
+        <span>{L.replyGap}</span>
+      </span>
+    </p>
+    <p class="mt-6">
+      {L.urgent}{' '}
+      <a href={`tel:${site.phone.tel}`} class="link" data-track="phone_click">
+        {site.phone.display}
+      </a>
+    </p>
+    {site.demo && <p class="demo-note mt-8">{L.demo}</p>}
+  </div>
+</div>
+
+<style>
+  .quote-step {
+    border: 0;
+    padding: 0;
+    margin: 0 0 64px;
+    min-width: 0;
+  }
+
+  .quote-legend {
+    display: grid;
+    gap: 8px;
+    padding: 0;
+  }
+
+  .quote-fields {
+    display: grid;
+    gap: 28px;
+    margin-top: 32px;
+    max-width: 40rem;
+  }
+
+  .type-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+    gap: 8px;
+  }
+
+  .type-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 72px;
+    padding: 16px;
+    border: 1px solid var(--color-steel);
+    background: var(--color-white);
+    cursor: pointer;
+    font-weight: 500;
+  }
+
+  .type-card:hover {
+    border-color: var(--color-ink);
+  }
+
+  .type-card input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--color-ink);
+    flex-shrink: 0;
+  }
+
+  .type-card:has(input:checked) {
+    border: 2px solid var(--color-ink);
+    padding: 15px;
+    background: var(--color-fog);
+  }
+
+  .type-card:has(input:focus-visible) {
+    outline: 2px solid var(--color-lit-text);
+    outline-offset: 2px;
+  }
+
+  .file-input {
+    padding-block: 12px;
+    height: auto;
+  }
+
+  .quote-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 24px;
+    border-top: 1px solid var(--color-ink);
+  }
+
+  .quote-nav [data-submit],
+  .quote-nav [data-next] {
+    margin-left: auto;
+  }
+
+  .quote-back {
+    background: none;
+    border: 0;
+    padding: 12px 0;
+    cursor: pointer;
+    font: inherit;
+  }
+
+  .demo-note {
+    padding: 12px 16px;
+    border: 1px dashed var(--color-steel);
+    color: var(--color-graphite);
+    max-width: 52ch;
+  }
+
+  /* Stepped mode (JS) */
+  [data-stepped] .quote-step:not([data-current]) {
+    display: none;
+  }
+
+  [data-stepped] .quote-step {
+    margin-bottom: 40px;
+  }
+</style>
+
+<script>
+  import { initQuote } from '../scripts/quote';
+  initQuote();
+</script>

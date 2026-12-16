@@ -1,0 +1,174 @@
+---
+/** Bill 96 sign guide (7.6c). Plain-language explainer; owner and a lawyer review; not legal advice. */
+import Base from '../layouts/Base.astro';
+import Bill96Diagram from '../components/Bill96Diagram.astro';
+import CtaBlock from '../components/CtaBlock.astro';
+import PageIntro from '../components/PageIntro.astro';
+import Photo from '../components/ui/Photo.astro';
+import SectionHead from '../components/ui/SectionHead.astro';
+import { pathFor, type Lang } from '../i18n/routes';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const fr = lang === 'fr';
+const OQLF = fr ? 'https://www.oqlf.gouv.qc.ca/' : 'https://www.oqlf.gouv.qc.ca/english/';
+
+// DRAFT(fr)
+const c = fr
+  ? {
+      title: 'Loi 96 et enseignes',
+      description:
+        'Depuis le 1er juin 2025, le français doit occuper deux fois plus d’espace qu’une marque dans une autre langue sur les façades. Ce que ça change pour votre enseigne.',
+      lead: 'Depuis le 1er juin 2025, les règles sur le français dans l’affichage commercial sont plus strictes. Voici ce que ça veut dire pour une façade, en mots simples.',
+      what: 'Ce qui a changé',
+      whatText: [
+        'Une marque de commerce dans une autre langue peut rester sur l’enseigne. Mais quand elle est visible de l’extérieur, elle doit être accompagnée de texte en français.',
+        'Ce texte en français doit être nettement prédominant : en pratique, il doit occuper au moins deux fois plus d’espace que le texte dans l’autre langue.',
+        'Le texte en français peut être, par exemple, un terme qui décrit le commerce (« Boulangerie », « Clinique dentaire ») ou un slogan.',
+      ],
+      examples: 'Trois façades',
+      ex: [
+        ['À adapter', 'La marque seule, sans texte en français.'],
+        ['À adapter', 'Un texte en français, mais beaucoup plus petit que la marque.'],
+        [
+          'Règle du double espace',
+          'Le texte en français occupe au moins deux fois l’espace de la marque.',
+        ],
+      ],
+      exTitle: (k: string) => `Façade avec une enseigne : ${k}`,
+      how: 'Comment nous adaptons une enseigne existante',
+      howList: [
+        'Ajouter un panneau ou des lettres avec un terme descriptif en français.',
+        'Redimensionner les lettres de la marque pour laisser plus de place au français.',
+        'Refaire la face d’un caisson lumineux avec une nouvelle disposition.',
+      ],
+      before: 'Avant : enseigne d’un client avant l’adaptation',
+      after: 'Après : la même enseigne adaptée',
+      notLegal:
+        'Ce guide n’est pas un avis juridique. Pour votre situation précise, consultez l’Office québécois de la langue française ou un avocat.',
+      oqlf: 'Lire les indications de l’OQLF',
+      cta: 'Envoyez-nous une photo de votre enseigne.',
+      ctaText: 'Nous vous disons ce qui doit changer, et combien ça coûte.',
+    }
+  : {
+      title: 'Bill 96 and storefront signs',
+      description:
+        'Since June 1, 2025, French text must take up twice the space of a trademark in another language on storefronts. What it means for your sign.',
+      lead: 'Since June 1, 2025, the rules on French in commercial signage are stricter. Here is what that means for a storefront, in plain words.',
+      what: 'What changed',
+      whatText: [
+        'A trademark in another language can stay on the sign. But when it is visible from outside, it has to come with French text.',
+        'That French text must be markedly predominant: in practice, it has to take up at least twice the space of the text in the other language.',
+        'The French text can be, for example, a word describing the business (“Boulangerie”, “Clinique dentaire”) or a slogan.',
+      ],
+      examples: 'Three storefronts',
+      ex: [
+        ['Needs changes', 'The trademark alone, with no French text.'],
+        ['Needs changes', 'French text, but much smaller than the trademark.'],
+        [
+          'Twice-the-space rule',
+          'The French text takes up at least twice the space of the trademark.',
+        ],
+      ],
+      exTitle: (k: string) => `Storefront with a sign: ${k}`,
+      how: 'How we adapt an existing sign',
+      howList: [
+        'Add a panel or letters with a French descriptive term.',
+        'Resize the trademark letters to make room for the French.',
+        'Remake the face of a light box with a new layout.',
+      ],
+      before: 'Before: a client’s sign before the change',
+      after: 'After: the same sign, adapted',
+      notLegal:
+        'This guide is not legal advice. For your specific situation, check with the Office québécois de la langue française or a lawyer.',
+      oqlf: 'Read the OQLF guidance',
+      cta: 'Send us a photo of your sign.',
+      ctaText: 'We’ll tell you what needs to change, and what it costs.',
+    };
+const variants = ['mark-only', 'small-fr', 'double-fr'] as const;
+---
+
+<Base title={c.title} description={c.description}>
+  <PageIntro
+    lang={lang}
+    title={c.title}
+    lead={c.lead}
+    crumbs={[{ label: 'Medialux', href: pathFor('home', lang) }, { label: c.title }]}
+  />
+
+  <section class="section pt-12" aria-labelledby="what">
+    <div class="frame grid-12">
+      <h2 id="what" class="h2 col-span-12 lg:col-span-4">
+        {c.what}
+      </h2>
+      <div class="prose col-span-12 mt-6 lg:col-span-7 lg:col-start-6 lg:mt-0">
+        {c.whatText.map((p) => (
+          <p>{p}</p>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section surface-fog" aria-labelledby="examples">
+    <div class="frame">
+      <SectionHead number="01" title={c.examples} id="examples" />
+      <ol class="grid-12 mt-10 gap-y-10">
+        {variants.map((v, i) => (
+          <li class="col-span-12 md:col-span-4">
+            <Bill96Diagram variant={v} title={c.exTitle(c.ex[i]![1])} />
+            <p class:list={['label mt-4', i === 2 ? 'text-ink' : 'muted']}>
+              {String(i + 1).padStart(2, '0')} · {c.ex[i]![0]}
+            </p>
+            <p class="mt-2 text-[0.9375rem]">{c.ex[i]![1]}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="how">
+    <div class="frame">
+      <SectionHead number="02" title={c.how} id="how" />
+      <div class="grid-12 mt-10 gap-y-10">
+        <ol class="col-span-12 border-t border-ink lg:col-span-5">
+          {c.howList.map((h, i) => (
+            <li class="grid grid-cols-[3rem_1fr] border-b border-[var(--rule)] py-4">
+              <span class="label muted pt-1">{String(i + 1).padStart(2, '0')}</span>
+              <span>{h}</span>
+            </li>
+          ))}
+        </ol>
+        <div class="col-span-6 lg:col-span-3 lg:col-start-7">
+          <Photo lang={lang} alt={c.before} caption={c.before} ratio="4/5" />
+        </div>
+        <div class="col-span-6 lg:col-span-3">
+          <Photo lang={lang} alt={c.after} caption={c.after} ratio="4/5" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section pt-0" aria-label={c.oqlf}>
+    <div class="frame">
+      <div class="border border-dashed border-steel p-6 lg:max-w-[60ch]">
+        <p>{c.notLegal}</p>
+        <a href={OQLF} class="link mt-4 inline-block" rel="noopener">
+          {c.oqlf}{' '}
+          <span class="arrow" aria-hidden="true">
+            ↗
+          </span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <CtaBlock
+    lang={lang}
+    title={c.cta}
+    text={c.ctaText}
+    quoteHref={`${pathFor('quote', lang)}?also=bill96`}
+  />
+</Base>

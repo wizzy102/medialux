@@ -1,0 +1,114 @@
+---
+/** FAQ (7.8). General questions first, then the questions from each sign type page. */
+import Base from '../layouts/Base.astro';
+import CtaBlock from '../components/CtaBlock.astro';
+import FaqList from '../components/FaqList.astro';
+import PageIntro from '../components/PageIntro.astro';
+import { signTypes } from '../data/signTypes';
+import { pathFor, type Lang } from '../i18n/routes';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const fr = lang === 'fr';
+
+// DRAFT(fr). Answers that depend on how Medialux works stay null ("à confirmer").
+const general: { q: string; a: string | null }[] = fr
+  ? [
+      { q: 'Faut-il un permis pour installer une enseigne?', a: null },
+      { q: 'Qui s’occupe de la demande de permis?', a: null },
+      { q: 'Combien de temps faut-il pour fabriquer et installer une enseigne?', a: null },
+      { q: 'Quelle garantie offrez-vous?', a: null },
+      {
+        q: 'Dois-je avoir l’accord du propriétaire de l’immeuble?',
+        a: 'Le plus souvent, oui : la plupart des baux commerciaux encadrent les enseignes (taille, emplacement, éclairage). Vérifiez votre bail ou demandez au propriétaire ses exigences; nous pouvons lui fournir les dessins de l’enseigne.',
+      },
+      {
+        q: 'Que dois-je envoyer pour obtenir une soumission?',
+        a: 'Une photo de la façade prise de face, l’adresse, votre logo si vous en avez un, et la largeur approximative de l’espace pour l’enseigne. Le formulaire de soumission vous guide en quatre étapes.',
+      },
+      { q: 'Réparez-vous les enseignes existantes?', a: null },
+    ]
+  : [
+      { q: 'Do I need a permit to install a sign?', a: null },
+      { q: 'Who handles the permit application?', a: null },
+      { q: 'How long does it take to build and install a sign?', a: null },
+      { q: 'What warranty do you offer?', a: null },
+      {
+        q: 'Do I need the landlord’s approval?',
+        a: 'Usually, yes: most commercial leases set rules for signs (size, position, lighting). Check your lease or ask the landlord for their requirements; we can give them the sign drawings.',
+      },
+      {
+        q: 'What should I send for a quote?',
+        a: 'A straight-on photo of the storefront, the address, your logo if you have one, and the rough width of the space for the sign. The quote form walks you through it in four steps.',
+      },
+      { q: 'Do you repair existing signs?', a: null },
+    ];
+
+const c = fr
+  ? {
+      title: 'Questions fréquentes',
+      description:
+        'Permis, délais, garantie, durée de vie des DEL, accord du propriétaire : les réponses aux questions qu’on nous pose le plus sur les enseignes.',
+      lead: 'Les questions qu’on nous pose le plus souvent. Vous ne trouvez pas la vôtre? Appelez-nous.',
+      general: 'Général',
+    }
+  : {
+      title: 'Frequently asked questions',
+      description:
+        'Permits, timelines, warranty, LED lifespan, landlord approval: answers to the questions we hear most about signs.',
+      lead: 'The questions we hear most. Can’t find yours? Give us a call.',
+      general: 'General',
+    };
+
+const groups = [
+  { title: c.general, items: general },
+  ...signTypes
+    .filter((s) => s.faq && s.faq.length > 0)
+    .map((s) => ({
+      title: s.name[lang],
+      items: s.faq!.map((f) => ({ q: f.q[lang], a: f.a[lang] })),
+    })),
+];
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: groups
+    .flatMap((g) => g.items)
+    .filter((i) => i.a)
+    .map((i) => ({
+      '@type': 'Question',
+      name: i.q,
+      acceptedAnswer: { '@type': 'Answer', text: i.a },
+    })),
+};
+---
+
+<Base title={c.title} description={c.description}>
+  <PageIntro
+    lang={lang}
+    title={c.title}
+    lead={c.lead}
+    crumbs={[{ label: 'Medialux', href: pathFor('home', lang) }, { label: c.title }]}
+  />
+
+  <div class="section pt-12">
+    <div class="frame">
+      {groups.map((g, i) => (
+        <section class="grid-12 mb-16" aria-labelledby={`faq-${i}`}>
+          <h2 id={`faq-${i}`} class="h3 col-span-12 mb-6 lg:col-span-3 lg:mb-0">
+            {g.title}
+          </h2>
+          <div class="col-span-12 lg:col-span-9">
+            <FaqList items={g.items} lang={lang} schema={false} />
+          </div>
+        </section>
+      ))}
+      <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} is:inline />
+    </div>
+  </div>
+
+  <CtaBlock lang={lang} />
+</Base>

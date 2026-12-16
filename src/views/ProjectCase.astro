@@ -1,0 +1,184 @@
+---
+/** Project case (7.3): hero (Day/Night when both exist), spec sheet, story, gallery, next project. */
+import Base from '../layouts/Base.astro';
+import CtaBlock from '../components/CtaBlock.astro';
+import DayNight from '../components/DayNight.astro';
+import Gallery from '../components/Gallery.astro';
+import SpecSheet from '../components/SpecSheet.astro';
+import Photo from '../components/ui/Photo.astro';
+import Todo from '../components/ui/Todo.astro';
+import { signTypeById } from '../data/signTypes';
+import { getProjects, projectUrl, type Project } from '../lib/projects';
+import { breadcrumbSchema } from '../lib/schema';
+import { pathFor, type Lang } from '../i18n/routes';
+import { t } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  project: Project;
+}
+
+const { lang, project } = Astro.props;
+const u = t(lang);
+const fr = lang === 'fr';
+const d = project.data;
+const all = await getProjects();
+const next = all[(all.indexOf(all.find((p) => p.id === project.id)!) + 1) % all.length]!;
+
+const day = d.photos.find((p) => p.kind === 'day');
+const night = d.photos.find((p) => p.kind === 'night');
+const hero = night ?? day ?? d.photos[0]!;
+const gallery = d.photos.filter((p) => p !== day && p !== night && p !== hero);
+const mainType = signTypeById[d.signTypes[0]];
+const typeHref = mainType.page
+  ? pathFor(mainType.route, lang)
+  : `${pathFor('quote', lang)}?type=${mainType.id}`;
+
+// DRAFT(fr)
+const c = fr
+  ? {
+      story: 'Le projet',
+      more: 'Le texte complet du projet (la demande, les contraintes, ce que nous avons fabriqué)',
+      gallery: 'Fabrication et installation',
+      next: 'Projet suivant',
+      like: 'Vous voulez une enseigne comme celle-ci?',
+      likeText:
+        'Envoyez-nous une photo de votre façade et nous vous proposons un design et un prix.',
+      seeType: `En savoir plus sur les ${mainType.name.fr.toLowerCase()}`,
+    }
+  : {
+      story: 'The project',
+      more: 'The full project text (the brief, the constraints, what we built)',
+      gallery: 'Fabrication and installation',
+      next: 'Next project',
+      like: 'Want a sign like this one?',
+      likeText: 'Send us a photo of your storefront and we’ll come back with a design and a price.',
+      seeType: `More about ${mainType.name.en.toLowerCase()}`,
+    };
+const description = `${d.title}: ${d.summary[lang]}`.slice(0, 158);
+---
+
+<Base
+  title={d.title}
+  description={description}
+  schema={[
+    breadcrumbSchema([
+      { name: 'Medialux', path: pathFor('home', lang) },
+      { name: u.nav.work, path: pathFor('work', lang) },
+      { name: d.title, path: projectUrl(project.id, lang) },
+    ]),
+  ]}
+>
+  <header class="frame pt-10 lg:pt-16">
+    <nav aria-label={fr ? 'Fil d’Ariane' : 'Breadcrumb'}>
+      <ol class="label muted flex flex-wrap gap-x-2">
+        <li>
+          <a href={pathFor('home', lang)}>Medialux</a> <span aria-hidden="true">/</span>
+        </li>
+        <li>
+          <a href={pathFor('work', lang)}>{u.nav.work}</a> <span aria-hidden="true">/</span>
+        </li>
+        <li>
+          <span aria-current="page">{d.title}</span>
+        </li>
+      </ol>
+    </nav>
+    <h1 class="display-l mt-6 max-w-[16ch]">{d.title}</h1>
+  </header>
+
+  <div class="frame mt-10">
+    {day && night ? (
+      <DayNight
+        lang={lang}
+        day={{ alt: day.alt[lang], src: day.src }}
+        night={{ alt: night.alt[lang], src: night.src }}
+        priority
+      />
+    ) : (
+      <Photo
+        lang={lang}
+        alt={hero.alt[lang]}
+        src={hero.src}
+        ratio="16/9"
+        tone={hero.kind === 'night' ? 'night' : 'day'}
+        priority
+      />
+    )}
+  </div>
+
+  <section class="section" aria-labelledby="story-title">
+    <div class="frame grid-12 gap-y-12">
+      <div class="col-span-12 lg:col-span-5">
+        <SpecSheet project={project} lang={lang} />
+        <a href={typeHref} class="link mt-6 inline-block">
+          {c.seeType}{' '}
+          <span class="arrow" aria-hidden="true">
+            →
+          </span>
+        </a>
+      </div>
+      <div class="prose col-span-12 lg:col-span-6 lg:col-start-7">
+        <h2 id="story-title" class="label muted">
+          {c.story}
+        </h2>
+        <p class="lead-p">{d.summary[lang]}</p>
+        {d.story[lang].map((para) => (
+          <p>{para}</p>
+        ))}
+        <Todo lang={lang} what={c.more} block />
+      </div>
+    </div>
+  </section>
+
+  {gallery.length > 0 && (
+    <section class="section pt-0" aria-labelledby="gallery-title">
+      <div class="frame">
+        <h2 id="gallery-title" class="h2">
+          {c.gallery}
+        </h2>
+        <hr class="rule-strong mt-6" />
+        <div class="mt-10">
+          <Gallery lang={lang} photos={gallery} />
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section pt-0" aria-label={c.next}>
+    <div class="frame">
+      <a href={projectUrl(next.id, lang)} class="next-link block border-t border-ink pt-6">
+        <span class="label muted">{c.next}</span>
+        <span class="display-l mt-4 block">
+          {next.data.title}{' '}
+          <span class="arrow" aria-hidden="true">
+            →
+          </span>
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <CtaBlock
+    lang={lang}
+    title={c.like}
+    text={c.likeText}
+    quoteHref={`${pathFor('quote', lang)}?type=${mainType.id}`}
+  />
+</Base>
+
+<style>
+  .lead-p {
+    font-size: var(--text-h3);
+    line-height: 1.35;
+  }
+
+  .next-link {
+    text-decoration: none;
+  }
+
+  .next-link:hover .display-l {
+    text-decoration: underline;
+    text-decoration-thickness: 4px;
+    text-underline-offset: 0.1em;
+  }
+</style>

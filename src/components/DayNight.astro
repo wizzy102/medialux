@@ -42,8 +42,12 @@ const u = t(lang).dayNight;
   <figcaption class="mt-4 flex items-center justify-between gap-4">
     <span class="label muted">{u.label}</span>
     <span class="day-night-toggle" role="group" aria-label={u.label}>
-      <button type="button" aria-pressed="false" data-set="day">{u.day}</button>
-      <button type="button" aria-pressed="true" data-set="night">{u.night}</button>
+      <button type="button" aria-pressed="false" data-set="day">
+        {u.day}
+      </button>
+      <button type="button" aria-pressed="true" data-set="night">
+        {u.night}
+      </button>
     </span>
   </figcaption>
 </figure>

@@ -1,0 +1,124 @@
+---
+/** Beyond signs (7.6b): the design and print work, one page, short blocks, no icons. */
+import Base from '../layouts/Base.astro';
+import CtaBlock from '../components/CtaBlock.astro';
+import PageIntro from '../components/PageIntro.astro';
+import Photo from '../components/ui/Photo.astro';
+import { pathFor, type Lang } from '../i18n/routes';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const fr = lang === 'fr';
+
+// DRAFT(fr)
+const c = fr
+  ? {
+      title: 'Au-delà de l’enseigne',
+      description:
+        'Logos et image de marque, cartes professionnelles et impression, lettrage de véhicules, vinyle de vitrine, bannières, auvents et drapeaux.',
+      lead: 'Nous dessinons aussi la marque qui va sur l’enseigne, et tout ce qui l’accompagne.',
+      blocks: [
+        [
+          'Logos et image de marque',
+          'Un logo pensé dès le départ pour être découpé, plié et allumé.',
+          ['Esquisses d’un logo', 'Logo appliqué sur une enseigne'],
+        ],
+        [
+          'Cartes et impression',
+          'Cartes professionnelles, menus, dépliants, avec la même image que la façade.',
+          ['Cartes professionnelles imprimées', 'Menus imprimés'],
+        ],
+        [
+          'Lettrage de véhicules',
+          'Camions et voitures de service lettrés ou recouverts.',
+          ['Camion de service lettré', 'Détail du lettrage sur une portière'],
+        ],
+        [
+          'Vinyle de vitrine',
+          'Heures, logo, vitrophanie et givrage pour l’intimité.',
+          ['Vitrine avec heures en vinyle', 'Vinyle givré sur une porte vitrée'],
+        ],
+        [
+          'Bannières, auvents et drapeaux',
+          'Pour les ouvertures, les événements et les terrasses.',
+          ['Bannière d’ouverture sur une façade', 'Auvent imprimé au-dessus d’une vitrine'],
+        ],
+      ] as [string, string, string[]][],
+    }
+  : {
+      title: 'Beyond signs',
+      description:
+        'Logos and brand identity, business cards and print, vehicle lettering, window vinyl, banners, awnings and flags.',
+      lead: 'We also design the brand that goes on the sign, and everything that goes with it.',
+      blocks: [
+        [
+          'Logos and brand identity',
+          'A logo designed from day one to be cut, bent and lit.',
+          ['Sketches of a logo', 'Logo applied on a sign'],
+        ],
+        [
+          'Business cards and print',
+          'Business cards, menus, flyers, matching the storefront.',
+          ['Printed business cards', 'Printed menus'],
+        ],
+        [
+          'Vehicle lettering',
+          'Service trucks and cars, lettered or wrapped.',
+          ['Lettered service truck', 'Lettering detail on a door'],
+        ],
+        [
+          'Window vinyl',
+          'Hours, logo, window graphics and frosting for privacy.',
+          ['Storefront window with vinyl hours', 'Frosted vinyl on a glass door'],
+        ],
+        [
+          'Banners, awnings and flags',
+          'For openings, events and terraces.',
+          ['Opening banner on a façade', 'Printed awning above a storefront'],
+        ],
+      ] as [string, string, string[]][],
+    };
+---
+
+<Base title={c.title} description={c.description}>
+  <PageIntro
+    lang={lang}
+    title={c.title}
+    lead={c.lead}
+    crumbs={[{ label: 'Medialux', href: pathFor('home', lang) }, { label: c.title }]}
+  />
+
+  <div class="section pt-12">
+    <div class="frame grid gap-y-20">
+      {c.blocks.map(([title, text, photos], i) => (
+        <section
+          class="grid-12 gap-y-6 border-t border-[var(--rule)] pt-8"
+          aria-labelledby={`b-${i}`}
+        >
+          <div class="col-span-12 lg:col-span-4">
+            <p class="label muted">{String(i + 1).padStart(2, '0')}</p>
+            <h2 id={`b-${i}`} class="h2 mt-3">
+              {title}
+            </h2>
+            <p class="mt-4 max-w-[36ch]">{text}</p>
+          </div>
+          {photos.map((p, k) => (
+            <div
+              class:list={[
+                'col-span-6',
+                k === 0 ? 'lg:col-span-4 lg:col-start-6' : 'lg:col-span-3',
+              ]}
+            >
+              <Photo lang={lang} alt={p} caption={p} ratio={k === 0 ? '4/5' : '1/1'} />
+            </div>
+          ))}
+        </section>
+      ))}
+    </div>
+  </div>
+
+  <CtaBlock lang={lang} />
+</Base>

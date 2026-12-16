@@ -132,8 +132,12 @@ const x = [p['x-fwd'], p['x-back']];
     <defs>
       <mask id={`${id}-trim`} maskUnits="userSpaceOnUse" x="-300" y="-80" width="450" height="400">
         <g transform={`${plane} ${toLocal}`}>
-          {x.map((d) => <path d={d} fill="none" stroke="#fff" stroke-width="9" />)}
-          {x.map((d) => <path d={d} fill="#000" />)}
+          {x.map((d) => (
+            <path d={d} fill="none" stroke="#fff" stroke-width="9" />
+          ))}
+          {x.map((d) => (
+            <path d={d} fill="#000" />
+          ))}
         </g>
       </mask>
       <filter id={`${id}-glow`} x="-40%" y="-40%" width="180%" height="180%">
@@ -141,127 +145,121 @@ const x = [p['x-fwd'], p['x-back']];
       </filter>
     </defs>
 
-    {
-      parts.map((part, i) => (
-        <g
-          class="anatomy-part"
-          data-part={part.key}
-          data-exploded={part.exploded}
-          data-assembled={part.assembled}
-          transform={at(part.exploded)}
-        >
-          {part.key === 'backer' && (
+    {parts.map((part) => (
+      <g
+        class="anatomy-part"
+        data-part={part.key}
+        data-exploded={part.exploded}
+        data-assembled={part.assembled}
+        transform={at(part.exploded)}
+      >
+        {part.key === 'backer' && (
+          <g transform={`${plane} ${toLocal}`}>
+            {x.map((d) => (
+              <path d={d} class="a-edge" />
+            ))}
+            {x.map((d) => (
+              <path d={d} class="a-sheet" />
+            ))}
+          </g>
+        )}
+
+        {part.key === 'leds' && (
+          <g transform={plane}>
+            <polyline points={wire(0)} class="a-wire" />
+            <polyline points={wire(1)} class="a-wire" />
+            <polyline points="80,82 80,150" class="a-wire" />
+            {leds.map((l) => (
+              <rect
+                x={-7}
+                y={-4}
+                width={14}
+                height={8}
+                class="a-led"
+                transform={`translate(${l.x.toFixed(1)} ${l.y.toFixed(1)}) rotate(${l.angle.toFixed(1)})`}
+              />
+            ))}
+          </g>
+        )}
+
+        {part.key === 'return' && (
+          <g>
+            {Array.from({ length: RETURN_DEPTH + 1 }, (_, k) => (
+              <g transform={`${at(k)} ${plane} ${toLocal}`}>
+                {x.map((d) => (
+                  <path d={d} class={k === 0 || k === RETURN_DEPTH ? 'a-edge' : 'a-return'} />
+                ))}
+              </g>
+            ))}
+            <g transform={`${at(RETURN_DEPTH)} ${plane} ${toLocal}`}>
+              {x.map((d) => (
+                <path d={d} class="a-return-top" />
+              ))}
+            </g>
+          </g>
+        )}
+
+        {part.key === 'trim' && (
+          <rect
+            x="-300"
+            y="-80"
+            width="450"
+            height="400"
+            class="a-trim"
+            mask={`url(#${id}-trim)`}
+          />
+        )}
+
+        {part.key === 'face' && (
+          <g>
+            <g class="anatomy-glow" filter={`url(#${id}-glow)`} transform={`${plane} ${toLocal}`}>
+              {x.map((d) => (
+                <path d={d} />
+              ))}
+            </g>
             <g transform={`${plane} ${toLocal}`}>
               {x.map((d) => (
                 <path d={d} class="a-edge" />
               ))}
               {x.map((d) => (
-                <path d={d} class="a-sheet" />
+                <path d={d} class="a-face" />
+              ))}
+              {x.map((d) => (
+                <path d={d} class="a-face-lit" />
               ))}
             </g>
-          )}
-
-          {part.key === 'leds' && (
-            <g transform={plane}>
-              <polyline points={wire(0)} class="a-wire" />
-              <polyline points={wire(1)} class="a-wire" />
-              <polyline points="80,82 80,150" class="a-wire" />
-              {leds.map((l) => (
-                <rect
-                  x={-7}
-                  y={-4}
-                  width={14}
-                  height={8}
-                  class="a-led"
-                  transform={`translate(${l.x.toFixed(1)} ${l.y.toFixed(1)}) rotate(${l.angle.toFixed(1)})`}
-                />
-              ))}
-            </g>
-          )}
-
-          {part.key === 'return' && (
-            <g>
-              {Array.from({ length: RETURN_DEPTH + 1 }, (_, k) => (
-                <g transform={`${at(k)} ${plane} ${toLocal}`}>
-                  {x.map((d) => (
-                    <path d={d} class={k === 0 || k === RETURN_DEPTH ? 'a-edge' : 'a-return'} />
-                  ))}
-                </g>
-              ))}
-              <g transform={`${at(RETURN_DEPTH)} ${plane} ${toLocal}`}>
-                {x.map((d) => (
-                  <path d={d} class="a-return-top" />
-                ))}
-              </g>
-            </g>
-          )}
-
-          {part.key === 'trim' && (
-            <rect
-              x="-300"
-              y="-80"
-              width="450"
-              height="400"
-              class="a-trim"
-              mask={`url(#${id}-trim)`}
-            />
-          )}
-
-          {part.key === 'face' && (
-            <g>
-              <g class="anatomy-glow" filter={`url(#${id}-glow)`} transform={`${plane} ${toLocal}`}>
-                {x.map((d) => (
-                  <path d={d} />
-                ))}
-              </g>
-              <g transform={`${plane} ${toLocal}`}>
-                {x.map((d) => (
-                  <path d={d} class="a-edge" />
-                ))}
-                {x.map((d) => (
-                  <path d={d} class="a-face" />
-                ))}
-                {x.map((d) => (
-                  <path d={d} class="a-face-lit" />
-                ))}
-              </g>
-            </g>
-          )}
-        </g>
-      ))
-    }
+          </g>
+        )}
+      </g>
+    ))}
 
     <g class="anatomy-labels">
-      {
-        parts.map((part, i) => {
-          const a = anchor(part.exploded);
-          return (
-            <g class="anatomy-label" data-label={part.key}>
-              <circle cx={a.x} cy={a.y} r="2" />
-              <line x1={a.x} y1={a.y} x2={a.x} y2={BALLOON_Y + 11} />
-              <circle cx={a.x} cy={BALLOON_Y} r="11" class="a-balloon" />
-              <text x={a.x} y={BALLOON_Y + 4} text-anchor="middle">
-                {String(i + 1).padStart(2, '0')}
-              </text>
-            </g>
-          );
-        })
-      }
+      {parts.map((part, i) => {
+        const a = anchor(part.exploded);
+        return (
+          <g class="anatomy-label" data-label={part.key}>
+            <circle cx={a.x} cy={a.y} r="2" />
+            <line x1={a.x} y1={a.y} x2={a.x} y2={BALLOON_Y + 11} />
+            <circle cx={a.x} cy={BALLOON_Y} r="11" class="a-balloon" />
+            <text x={a.x} y={BALLOON_Y + 4} text-anchor="middle">
+              {String(i + 1).padStart(2, '0')}
+            </text>
+          </g>
+        );
+      })}
     </g>
   </svg>
 
   <figcaption class="anatomy-legend col-span-12 lg:col-span-4">
     <ol class="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-1">
-      {
-        parts.map((part, i) => (
-          <li class="border-t border-ink pt-3">
-            <p class="label">
-              <span class="muted">{String(i + 1).padStart(2, '0')}</span> {part.name[lang]}
-            </p>
-            <p class="mt-2 text-[0.9375rem] text-graphite">{part.text[lang]}</p>
-          </li>
-        ))
-      }
+      {parts.map((part, i) => (
+        <li class="border-t border-ink pt-3">
+          <p class="label">
+            <span class="muted">{String(i + 1).padStart(2, '0')}</span> {part.name[lang]}
+          </p>
+          <p class="mt-2 text-[0.9375rem] text-graphite">{part.text[lang]}</p>
+        </li>
+      ))}
     </ol>
     {mode === 'scroll' && <p class="anatomy-done h3 mt-8">{done}</p>}
   </figcaption>

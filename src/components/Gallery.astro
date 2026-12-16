@@ -1,0 +1,189 @@
+---
+/**
+ * Project gallery (7.3) with a keyboard-friendly lightbox built on <dialog>:
+ * Escape closes, arrow keys move, focus returns to the thumbnail. Without JS the
+ * photos are simply shown in the grid.
+ */
+import Photo from './ui/Photo.astro';
+import type { Project } from '../lib/projects';
+import type { Lang } from '../i18n/routes';
+
+interface Props {
+  lang: Lang;
+  photos: Project['data']['photos'];
+}
+
+const { lang, photos } = Astro.props;
+const fr = lang === 'fr';
+const L = {
+  open: fr ? 'Agrandir la photo' : 'Enlarge photo',
+  close: fr ? 'Fermer' : 'Close',
+  prev: fr ? 'Photo précédente' : 'Previous photo',
+  next: fr ? 'Photo suivante' : 'Next photo',
+  dialog: fr ? 'Photos du projet' : 'Project photos',
+};
+const kindLabel: Record<string, { fr: string; en: string }> = {
+  day: { fr: 'Jour', en: 'Day' },
+  night: { fr: 'Nuit', en: 'Night' },
+  fab: { fr: 'Fabrication', en: 'Fabrication' },
+  install: { fr: 'Installation', en: 'Installation' },
+  detail: { fr: 'Détail', en: 'Detail' },
+};
+---
+
+<div class="gallery" data-gallery>
+  <ul class="grid-12 gap-y-10">
+    {photos.map((ph, i) => (
+      <li class:list={['col-span-12', photos.length > 1 ? 'md:col-span-6' : 'lg:col-span-8']}>
+        <button
+          type="button"
+          class="gallery-open"
+          data-index={i}
+          aria-label={`${L.open} : ${ph.alt[lang]}`}
+        >
+          <Photo
+            lang={lang}
+            alt={ph.alt[lang]}
+            src={ph.src}
+            ratio={i % 2 ? '4/5' : '3/2'}
+            tone={
+              ph.kind === 'night'
+                ? 'night'
+                : ph.kind === 'fab' || ph.kind === 'install'
+                  ? 'shop'
+                  : 'day'
+            }
+            caption={ph.alt[lang]}
+            sizes="(min-width: 48rem) 50vw, 100vw"
+          />
+        </button>
+        <p class="label muted mt-3">{kindLabel[ph.kind]![lang]}</p>
+      </li>
+    ))}
+  </ul>
+
+  <dialog class="lightbox" aria-label={L.dialog}>
+    <div class="lightbox-bar frame">
+      <p class="label" data-counter></p>
+      <div class="flex gap-2">
+        <button type="button" class="lightbox-btn" data-prev aria-label={L.prev}>
+          ←
+        </button>
+        <button type="button" class="lightbox-btn" data-next aria-label={L.next}>
+          →
+        </button>
+        <button type="button" class="lightbox-btn" data-close>
+          {L.close}
+        </button>
+      </div>
+    </div>
+    <div class="lightbox-stage frame">
+      {photos.map((ph, i) => (
+        <figure data-slide={i} hidden>
+          <Photo
+            lang={lang}
+            alt={ph.alt[lang]}
+            src={ph.src}
+            ratio="3/2"
+            tone={ph.kind === 'night' ? 'night' : 'day'}
+            caption={ph.alt[lang]}
+          />
+          <figcaption class="mt-3">{ph.alt[lang]}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </dialog>
+</div>
+
+<style>
+  .gallery-open {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+  }
+
+  .lightbox {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--color-white);
+    color: var(--color-ink);
+  }
+
+  .lightbox::backdrop {
+    background: var(--color-white);
+  }
+
+  .lightbox-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 72px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .lightbox-btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: 12px;
+    border: 1px solid var(--color-ink);
+    background: var(--color-white);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+  }
+
+  .lightbox-btn:hover {
+    background: var(--color-fog);
+  }
+
+  .lightbox-stage {
+    padding-block: 24px;
+  }
+
+  .lightbox-stage figure {
+    max-width: min(100%, calc((100svh - 180px) * 1.5));
+    margin-inline: auto;
+  }
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-gallery]')) {
+    const dialog = root.querySelector<HTMLDialogElement>('dialog')!;
+    const slides = Array.from(root.querySelectorAll<HTMLElement>('[data-slide]'));
+    const counter = root.querySelector<HTMLElement>('[data-counter]')!;
+    let current = 0;
+    let opener: HTMLElement | null = null;
+
+    const show = (i: number) => {
+      current = (i + slides.length) % slides.length;
+      slides.forEach((s, k) => (s.hidden = k !== current));
+      counter.textContent = `${current + 1} / ${slides.length}`;
+    };
+
+    for (const btn of root.querySelectorAll<HTMLButtonElement>('.gallery-open')) {
+      btn.addEventListener('click', () => {
+        opener = btn;
+        show(Number(btn.dataset.index));
+        dialog.showModal();
+      });
+    }
+    root.querySelector('[data-prev]')?.addEventListener('click', () => show(current - 1));
+    root.querySelector('[data-next]')?.addEventListener('click', () => show(current + 1));
+    root.querySelector('[data-close]')?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(current - 1);
+      if (e.key === 'ArrowRight') show(current + 1);
+    });
+    dialog.addEventListener('close', () => opener?.focus());
+  }
+</script>

@@ -1,0 +1,131 @@
+---
+/**
+ * Privacy policy (Quebec Law 25). DRAFT: a structure with plain-language text; Medialux
+ * names the person in charge and confirms storage, retention and tools before launch.
+ */
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import Todo from '../components/ui/Todo.astro';
+import { site } from '../data/site';
+import { pathFor, type Lang } from '../i18n/routes';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const fr = lang === 'fr';
+const c = fr
+  ? {
+      title: 'Politique de confidentialité',
+      description:
+        'Quels renseignements Medialux recueille par ce site, pourquoi, combien de temps nous les gardons et comment exercer vos droits (Loi 25).',
+      lead: 'Ce que nous recueillons quand vous nous écrivez ou demandez une soumission, et ce que nous en faisons.',
+      updated: 'Dernière mise à jour',
+    }
+  : {
+      title: 'Privacy policy',
+      description:
+        'What information Medialux collects through this site, why, how long we keep it and how to exercise your rights (Quebec Law 25).',
+      lead: 'What we collect when you write to us or ask for a quote, and what we do with it.',
+      updated: 'Last updated',
+    };
+---
+
+<Base title={c.title} description={c.description}>
+  <PageIntro
+    lang={lang}
+    title={c.title}
+    lead={c.lead}
+    crumbs={[{ label: 'Medialux', href: pathFor('home', lang) }, { label: c.title }]}
+  >
+    <p class="label muted mt-6">
+      {c.updated} : <Todo lang={lang} what={fr ? 'date' : 'date'} />
+    </p>
+  </PageIntro>
+
+  <section class="section pt-12">
+    <div class="frame grid-12">
+      {fr ? (
+        <div class="prose col-span-12 lg:col-span-7 lg:col-start-4">
+          <h2 class="h3">Ce que nous recueillons</h2>
+          <ul>
+            <li>
+              Par le formulaire de soumission : le nom du commerce, l’adresse ou la ville, les
+              photos de la façade, votre logo, votre nom, votre téléphone, votre courriel et votre
+              message.
+            </li>
+            <li>
+              Par le formulaire de contact : votre nom, votre courriel ou téléphone et votre
+              message.
+            </li>
+          </ul>
+          <h2 class="h3">Pourquoi</h2>
+          <p>
+            Seulement pour vous répondre et vous préparer une soumission. Nous ne vendons pas vos
+            renseignements et nous ne les utilisons pas pour de la publicité.
+          </p>
+          <h2 class="h3">Où ils sont conservés</h2>
+          <Todo
+            lang={lang}
+            what="fournisseurs d’hébergement et de courriel, et pays où les données sont conservées"
+            block
+          />
+          <h2 class="h3">Combien de temps</h2>
+          <Todo lang={lang} what="durée de conservation des demandes et des photos" block />
+          <h2 class="h3">Témoins (cookies) et mesure d’audience</h2>
+          <p>Ce site n’utilise pas de témoins publicitaires.</p>
+          <Todo lang={lang} what="outil de mesure d’audience retenu, s’il y en a un" block />
+          <h2 class="h3">Vos droits</h2>
+          <p>
+            Vous pouvez demander à consulter les renseignements que nous avons sur vous, à les
+            corriger ou à les faire supprimer, et retirer votre consentement.
+          </p>
+          <h2 class="h3">Responsable de la protection des renseignements personnels</h2>
+          <Todo lang={lang} what="nom, titre et coordonnées de la personne responsable" block />
+          <p>
+            En attendant, joignez-nous au <a href={`tel:${site.phone.tel}`}>{site.phone.display}</a>
+            .
+          </p>
+        </div>
+      ) : (
+        <div class="prose col-span-12 lg:col-span-7 lg:col-start-4">
+          <h2 class="h3">What we collect</h2>
+          <ul>
+            <li>
+              Through the quote form: business name, address or city, photos of the storefront, your
+              logo, your name, phone, email and message.
+            </li>
+            <li>Through the contact form: your name, email or phone and your message.</li>
+          </ul>
+          <h2 class="h3">Why</h2>
+          <p>
+            Only to answer you and prepare a quote. We do not sell your information and we do not
+            use it for advertising.
+          </p>
+          <h2 class="h3">Where it is stored</h2>
+          <Todo
+            lang={lang}
+            what="hosting and email providers, and the country where data is stored"
+            block
+          />
+          <h2 class="h3">How long</h2>
+          <Todo lang={lang} what="how long requests and photos are kept" block />
+          <h2 class="h3">Cookies and analytics</h2>
+          <p>This site does not use advertising cookies.</p>
+          <Todo lang={lang} what="analytics tool chosen, if any" block />
+          <h2 class="h3">Your rights</h2>
+          <p>
+            You can ask to see the information we hold about you, correct it or have it deleted, and
+            withdraw your consent.
+          </p>
+          <h2 class="h3">Person in charge of personal information</h2>
+          <Todo lang={lang} what="name, title and contact details of the person in charge" block />
+          <p>
+            Until then, reach us at <a href={`tel:${site.phone.tel}`}>{site.phone.display}</a>.
+          </p>
+        </div>
+      )}
+    </div>
+  </section>
+</Base>

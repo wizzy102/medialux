@@ -11,7 +11,6 @@ import HeroAllumage from './HeroAllumage.astro';
 import ProjectTeaser from '../ProjectTeaser.astro';
 import Photo from '../ui/Photo.astro';
 import SectionHead from '../ui/SectionHead.astro';
-import { site } from '../../data/site';
 import { getProjects, photoOf, projectUrl } from '../../lib/projects';
 import { businessSchema } from '../../lib/schema';
 import { pathFor, type Lang } from '../../i18n/routes';
@@ -88,10 +87,15 @@ const c = fr
       </div>
       <div class="grid-12 mt-10">
         <div class="col-span-12 lg:col-span-5">
-          <h3 id="featured-title" class="display-l">{featured.data.title}</h3>
+          <h3 id="featured-title" class="display-l">
+            {featured.data.title}
+          </h3>
           <p class="mt-5 max-w-[46ch]">{featured.data.summary[lang]}</p>
           <a href={projectUrl(featured.id, lang)} class="link mt-6 inline-block">
-            {u.viewProject} <span class="arrow" aria-hidden="true">→</span>
+            {u.viewProject}{' '}
+            <span class="arrow" aria-hidden="true">
+              →
+            </span>
           </a>
         </div>
         <div class="col-span-12 mt-6 lg:col-span-6 lg:col-start-7 lg:mt-0">
@@ -106,22 +110,23 @@ const c = fr
     <div class="frame">
       <SectionHead number="02" title={c.work} id="work-title" />
       <div class="grid-12 mt-10 gap-y-12">
-        {
-          selected.map((p, i) => (
-            <div
-              class:list={[
-                'col-span-12',
-                i % 3 === 0 ? 'lg:col-span-7' : 'lg:col-span-5',
-                i % 3 === 2 && 'lg:col-start-8',
-              ]}
-            >
-              <ProjectTeaser project={p} lang={lang} ratio={i % 3 === 0 ? '3/2' : '4/5'} />
-            </div>
-          ))
-        }
+        {selected.map((p, i) => (
+          <div
+            class:list={[
+              'col-span-12',
+              i % 3 === 0 ? 'lg:col-span-7' : 'lg:col-span-5',
+              i % 3 === 2 && 'lg:col-start-8',
+            ]}
+          >
+            <ProjectTeaser project={p} lang={lang} ratio={i % 3 === 0 ? '3/2' : '4/5'} />
+          </div>
+        ))}
       </div>
       <a href={pathFor('work', lang)} class="link mt-12 inline-block">
-        {u.allProjects} <span class="arrow" aria-hidden="true">→</span>
+        {u.allProjects}{' '}
+        <span class="arrow" aria-hidden="true">
+          →
+        </span>
       </a>
     </div>
   </section>
@@ -134,19 +139,20 @@ const c = fr
         <LetterAnatomy lang={lang} mode="scroll" id="home-anatomy" />
       </div>
       <div class="grid-12 mt-16 gap-y-8">
-        {
-          c.fab.map((cap) => (
-            <div class="col-span-12 md:col-span-4">
-              <Photo lang={lang} alt={cap} caption={cap} ratio="4/5" tone="shop" />
-            </div>
-          ))
-        }
+        {c.fab.map((cap) => (
+          <div class="col-span-12 md:col-span-4">
+            <Photo lang={lang} alt={cap} caption={cap} ratio="4/5" tone="shop" />
+          </div>
+        ))}
       </div>
       <div class="grid-12 mt-12">
         <p class="col-span-12 lg:col-span-6">{c.shopText}</p>
         <div class="col-span-12 lg:col-span-4 lg:col-start-9">
           <a href={pathFor('shop', lang)} class="link">
-            {c.shopLink} <span class="arrow" aria-hidden="true">→</span>
+            {c.shopLink}{' '}
+            <span class="arrow" aria-hidden="true">
+              →
+            </span>
           </a>
         </div>
       </div>

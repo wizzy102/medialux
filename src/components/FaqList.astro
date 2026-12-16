@@ -1,15 +1,23 @@
 ---
-/** FAQ as native <details> (no JS). Also emits FAQPage JSON-LD when `schema` is set. */
+/**
+ * FAQ as native <details> (no JS). Emits FAQPage JSON-LD for the answered questions.
+ * An answer of null is a question Medialux still has to answer: it shows as "à confirmer".
+ */
+import Todo from './ui/Todo.astro';
+import type { Lang } from '../i18n/routes';
+
 interface Props {
-  items: { q: string; a: string }[];
+  items: { q: string; a: string | null }[];
+  lang?: Lang;
   schema?: boolean;
 }
 
-const { items, schema = true } = Astro.props;
+const { items, lang = 'fr', schema = true } = Astro.props;
+const answered = items.filter((i) => i.a);
 const json = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: items.map((i) => ({
+  mainEntity: answered.map((i) => ({
     '@type': 'Question',
     name: i.q,
     acceptedAnswer: { '@type': 'Answer', text: i.a },
@@ -18,13 +26,19 @@ const json = {
 ---
 
 <div class="border-t border-ink">
-  {
-    items.map((i) => (
-      <details class="faq-item">
-        <summary>{i.q}</summary>
-        <p class="faq-answer">{i.a}</p>
-      </details>
-    ))
-  }
+  {items.map((i) => (
+    <details class="faq-item">
+      <summary>{i.q}</summary>
+      <div class="faq-answer">
+        {i.a ? (
+          <p class="max-w-[66ch]">{i.a}</p>
+        ) : (
+          <Todo lang={lang} what={lang === 'fr' ? 'réponse de Medialux' : 'answer from Medialux'} />
+        )}
+      </div>
+    </details>
+  ))}
 </div>
-{schema && <script type="application/ld+json" set:html={JSON.stringify(json)} is:inline />}
+{schema && answered.length > 0 && (
+  <script type="application/ld+json" set:html={JSON.stringify(json)} is:inline />
+)}

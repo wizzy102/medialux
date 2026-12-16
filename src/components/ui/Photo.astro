@@ -34,34 +34,31 @@ const {
 } = Astro.props;
 ---
 
-{
-  src ? (
-    <Image
-      src={src}
-      alt={alt}
-      sizes={sizes}
-      widths={[480, 800, 1200, 1600, 2400]}
-      formats={['avif', 'webp']}
-      loading={priority ? 'eager' : 'lazy'}
-      fetchpriority={priority ? 'high' : 'auto'}
-      class:list={['photo', className]}
-      style={`aspect-ratio: ${ratio}`}
-    />
-  ) : (
-    <div
-      class:list={['photo photo-placeholder', `photo-${tone}`, className]}
-      style={`aspect-ratio: ${ratio}`}
-      role="img"
-      aria-label={`${t(lang).photoToCome} : ${alt}`}
-    >
-      <svg class="photo-lines" preserveAspectRatio="none" viewBox="0 0 100 100" aria-hidden="true">
-        <line x1="0" y1="0" x2="100" y2="100" />
-        <line x1="100" y1="0" x2="0" y2="100" />
-      </svg>
-      <span class="photo-label">
-        <span class="label">{t(lang).photoToCome}</span>
-        {caption && <span class="photo-caption">{caption}</span>}
-      </span>
-    </div>
-  )
-}
+{src ? (
+  <Image
+    src={src}
+    alt={alt}
+    sizes={sizes}
+    widths={[480, 800, 1200, 1600, 2400]}
+    loading={priority ? 'eager' : 'lazy'}
+    fetchpriority={priority ? 'high' : 'auto'}
+    class:list={['photo', className]}
+    style={`aspect-ratio: ${ratio}`}
+  />
+) : (
+  <div
+    class:list={['photo photo-placeholder', `photo-${tone}`, className]}
+    style={`aspect-ratio: ${ratio}`}
+    role="img"
+    aria-label={`${t(lang).photoToCome} : ${alt}`}
+  >
+    <svg class="photo-lines" preserveAspectRatio="none" viewBox="0 0 100 100" aria-hidden="true">
+      <line x1="0" y1="0" x2="100" y2="100" />
+      <line x1="100" y1="0" x2="0" y2="100" />
+    </svg>
+    <span class="photo-label">
+      <span class="label">{t(lang).photoToCome}</span>
+      {caption && <span class="photo-caption">{caption}</span>}
+    </span>
+  </div>
+)}
