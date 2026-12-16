@@ -1,0 +1,130 @@
+---
+/**
+ * Temporary test page content for Phase 1, step 2: shows the color tokens,
+ * the type scale and the day/night surfaces. Replaced by the real home page in Phase 3.
+ */
+import type { Lang } from '../../i18n/routes';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+
+const t = {
+  fr: {
+    tag: 'Test des styles · Phase 1, étape 2',
+    // Headline and sub-line: plan Section 7.1 copy direction, owner approves final wording.
+    headline: 'Du logo à l’enseigne allumée.',
+    sub: 'Lettres lumineuses, logos DEL, façades et néons, dessinés et fabriqués à Montréal depuis plus de 25 ans.',
+    nightLabel: 'Section nuit · fond asphalte',
+    nightBody:
+      'Texte courant en IBM Plex Sans, de 17 à 19 px selon l’écran, interligne 1,55, au plus 66 caractères par ligne. Le titre est en Archivo large, graisse 800, approche −0,02 em.',
+    muted: 'Texte secondaire en acier (steel), contraste 5,6:1 sur l’asphalte.',
+    dayLabel: 'Section jour · fond papier',
+    dayTitle: 'Titre de section, niveau 2',
+    dayH3: 'Sous-titre, niveau 3',
+    dayBody:
+      'Les sections de jour coupent le rythme des sections de nuit. Les filets d’un pixel structurent le contenu, comme sur une fiche technique. L’ambre reste réservé à la lumière : lettres allumées, bouton principal, contour de focus.',
+    dayMuted: 'Texte secondaire en graphite, contraste 5,6:1 sur le papier.',
+    displayL: 'Titre de page',
+    colors: 'Couleurs',
+    chars: 'Jeu de caractères',
+  },
+  en: {
+    tag: 'Style test · Phase 1, step 2',
+    headline: 'From the logo to the lit sign.',
+    sub: 'Channel letters, LED logos, fascia and neon signs, designed and built in Montreal for 25+ years.',
+    nightLabel: 'Night section · asphalt background',
+    nightBody:
+      'Body text in IBM Plex Sans, 17 to 19px depending on the screen, line height 1.55, at most 66 characters per line. The headline is Archivo Expanded, weight 800, tracking −0.02em.',
+    muted: 'Secondary text in steel, 5.6:1 contrast on asphalt.',
+    dayLabel: 'Day section · paper background',
+    dayTitle: 'Section heading, level 2',
+    dayH3: 'Subheading, level 3',
+    dayBody:
+      'Day sections break the rhythm of the night sections. One-pixel hairlines structure the content, like a spec sheet. Amber is kept for light: lit letters, the primary button, the focus ring.',
+    dayMuted: 'Secondary text in graphite, 5.6:1 contrast on paper.',
+    displayL: 'Page title',
+    colors: 'Colors',
+    chars: 'Character set',
+  },
+}[lang];
+
+const swatches = [
+  { name: 'asphalt', hex: '#0F0F0E', cls: 'bg-asphalt' },
+  { name: 'concrete', hex: '#1C1C1A', cls: 'bg-concrete' },
+  { name: 'paper', hex: '#EEEAE2', cls: 'bg-paper' },
+  { name: 'graphite', hex: '#5E5C57', cls: 'bg-graphite' },
+  { name: 'steel', hex: '#8C8A84', cls: 'bg-steel' },
+  { name: 'lit', hex: '#F0A431', cls: 'bg-lit' },
+  { name: 'lit-deep', hex: '#C9821A', cls: 'bg-lit-deep' },
+];
+---
+
+<section class="night section">
+  <div class="frame">
+    <p class="label muted">{t.tag}</p>
+    <div class="grid-12 mt-18">
+      <h1 class="display-xl col-span-12 lg:col-span-11">{t.headline}</h1>
+      <p class="col-span-12 mt-8 md:col-span-7 lg:col-span-5">{t.sub}</p>
+    </div>
+
+    <hr class="rule mt-28" />
+
+    <div class="grid-12 mt-6">
+      <p class="label muted col-span-12 md:col-span-3">{t.nightLabel}</p>
+      <div class="col-span-12 md:col-span-7 md:col-start-5">
+        <p>{t.nightBody}</p>
+        <p class="muted mt-4">{t.muted}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="day section">
+  <div class="frame">
+    <p class="display-l">{t.displayL}</p>
+    <hr class="rule mt-12" />
+    <div class="grid-12 mt-6">
+      <p class="label muted col-span-12 md:col-span-3">{t.dayLabel}</p>
+      <div class="col-span-12 md:col-span-7 md:col-start-5">
+        <h2 class="h2">{t.dayTitle}</h2>
+        <h3 class="h3 mt-8">{t.dayH3}</h3>
+        <p class="mt-4">{t.dayBody}</p>
+        <p class="muted mt-4">{t.dayMuted}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="night section">
+  <div class="frame">
+    <div class="grid-12">
+      <p class="label muted col-span-12 md:col-span-3">{t.colors}</p>
+      <ul class="col-span-12 grid grid-cols-2 gap-6 sm:grid-cols-4 md:col-span-9 lg:grid-cols-7">
+        {swatches.map((s) => (
+          <li>
+            <div class:list={['h-18 border border-[var(--rule-dark)]', s.cls]} />
+            <p class="label mt-2">{s.name}</p>
+            <p class="label muted">{s.hex}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <hr class="rule mt-18" />
+
+    <div class="grid-12 mt-6">
+      <p class="label muted col-span-12 md:col-span-3">{t.chars}</p>
+      <div class="col-span-12 md:col-span-9">
+        <p class="h2 leading-[1.3]">àâçéèêëîïôûùüÿœ ÀÂÇÉÈÊËÎÏÔÛÙÜŸŒ</p>
+        <p class="mt-4">
+          « Enseigne » — l’atelier, 2,4 m × 0,9 m,{' '}
+          <span class="whitespace-nowrap">514 917 4723</span> · 0123456789 €
+        </p>
+        <p class="label mt-4">Lettres lumineuses — DEL — Montréal, 2025</p>
+      </div>
+    </div>
+  </div>
+</section>

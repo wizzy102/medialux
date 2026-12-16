@@ -1,0 +1,128 @@
+/*
+ * Design tokens: plan, Section 5.
+ * Tailwind's default colors, fonts, radii and shadows are cleared on purpose, so only
+ * these tokens exist as utilities (no stray blue, no rounded-2xl, no drop shadows).
+ */
+
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 500 900;
+  font-stretch: 100% 125%;
+  font-display: swap;
+  src: url('/fonts/archivo-var.woff2') format('woff2-variations');
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/plex-sans-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/plex-sans-500.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/plex-mono-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/plex-mono-500.woff2') format('woff2');
+}
+
+@theme {
+  /* ---- Color (5.1) ---- */
+  --color-*: initial;
+  --color-asphalt: #0f0f0e; /* main background, night sections */
+  --color-concrete: #1c1c1a; /* raised surfaces, inputs on dark */
+  --color-paper: #eeeae2; /* day sections, text on dark */
+  --color-graphite: #5e5c57; /* secondary text and rules on light only (2.9:1 on asphalt) */
+  --color-steel: #8c8a84; /* secondary text on dark: 5.6:1 on asphalt, 4.9:1 on concrete */
+  --color-lit: #f0a431; /* the one accent: light, primary button, focus ring. Under 5% of a screen */
+  --color-lit-deep: #c9821a; /* primary button hover/pressed only */
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* ---- Type (5.2) ---- */
+  --font-*: initial;
+  --font-display: 'Archivo', 'Arial Black', sans-serif;
+  --font-sans: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  /* Fluid scale from a 360px to a 1440px viewport. Min and max are in rem so text still scales with zoom. */
+  --text-*: initial;
+  --text-display-xl: clamp(3.5rem, 1.1667rem + 10.3704vw, 10.5rem); /* 56 → 168px */
+  --text-display-xl--line-height: 0.9;
+  --text-display-xl--letter-spacing: -0.02em;
+  --text-display-xl--font-weight: 800;
+
+  --text-display-l: clamp(2.5rem, 1.3333rem + 5.1852vw, 6rem); /* 40 → 96px */
+  --text-display-l--line-height: 0.95;
+  --text-display-l--letter-spacing: -0.02em;
+  --text-display-l--font-weight: 800;
+
+  --text-h2: clamp(1.75rem, 1.3333rem + 1.8519vw, 3rem); /* 28 → 48px */
+  --text-h2--line-height: 1.05;
+  --text-h2--letter-spacing: -0.01em;
+
+  --text-h3: clamp(1.25rem, 1.0833rem + 0.7407vw, 1.75rem); /* 20 → 28px */
+  --text-h3--line-height: 1.15;
+
+  --text-body: clamp(1.0625rem, 1.0208rem + 0.1852vw, 1.1875rem); /* 17 → 19px */
+  --text-body--line-height: 1.55;
+
+  --text-label: clamp(0.75rem, 0.7292rem + 0.0926vw, 0.8125rem); /* 12 → 13px */
+  --text-label--line-height: 1.4;
+  --text-label--letter-spacing: 0.06em;
+
+  /* ---- Shape: square corners, 2px at most; no shadows (Section 4) ---- */
+  --radius-*: initial;
+  --radius-sm: 2px;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+
+  /* ---- Layout (5.3) ---- */
+  --container-content: 1600px;
+  --container-prose: 66ch;
+
+  /* ---- Motion (5.5) ---- */
+  --ease-sign: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/*
+ * Spacing (5.3) uses Tailwind's 4px step, so the plan's scale maps to existing utilities:
+ * 4=1, 8=2, 12=3, 16=4, 24=6, 32=8, 48=12, 72=18, 112=28, 168=42.
+ * Custom properties for the non-utility parts (grid, sections):
+ */
+:root {
+  --gutter: 24px;
+  --page-margin: clamp(20px, 4vw, 64px);
+  --section-pad: 72px;
+  --rule-light: var(--color-graphite);
+  --rule-dark: rgb(238 234 226 / 0.14);
+  --display-width: 118%; /* Archivo Expanded for headlines (wdth 112–125) */
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --section-pad: 112px;
+  }
+}

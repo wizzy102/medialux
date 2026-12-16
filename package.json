@@ -13,13 +13,11 @@
     "check": "astro check",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "fonts": "python scripts/subset-fonts.py"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",
-    "@fontsource-variable/archivo": "5.3.1",
-    "@fontsource/ibm-plex-mono": "5.3.2",
-    "@fontsource/ibm-plex-sans": "5.3.1",
     "@tailwindcss/vite": "4.3.5",
     "astro": "7.5.2",
     "tailwindcss": "4.3.5"
@@ -27,6 +25,10 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@eslint/js": "10.0.1",
+    "@fontsource-variable/archivo": "5.3.1",
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "@fontsource/ibm-plex-sans": "5.3.1",
+    "@playwright/test": "1.66.0",
     "eslint": "10.17.0",
     "eslint-plugin-astro": "3.2.3",
     "globals": "17.15.0",

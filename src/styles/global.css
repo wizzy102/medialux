@@ -1,3 +1,163 @@
 @import 'tailwindcss';
+@import './tokens.css';
 
-/* Design tokens (Section 5 of the plan) arrive in Phase 1, step 2. */
+/* ---- Base ---- */
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-asphalt);
+    color: var(--color-paper);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    font-kerning: normal;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background: var(--color-lit);
+    color: var(--color-asphalt);
+  }
+
+  /* One focus style everywhere: 2px amber ring with a 2px gap (Section 11). */
+  :focus-visible {
+    outline: 2px solid var(--color-lit);
+    outline-offset: 2px;
+  }
+
+  a {
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  p {
+    max-width: var(--container-prose);
+    text-wrap: pretty;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ---- Type roles ---- */
+
+@layer components {
+  /* Headlines set like sign lettering: wide, heavy, tight (2, 5.2). */
+  .display-xl,
+  .display-l {
+    font-family: var(--font-display);
+    font-stretch: var(--display-width);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .display-xl {
+    font-size: var(--text-display-xl);
+    line-height: var(--text-display-xl--line-height);
+  }
+
+  .display-l {
+    font-size: var(--text-display-l);
+    line-height: var(--text-display-l--line-height);
+  }
+
+  .h2 {
+    font-family: var(--font-display);
+    font-stretch: 112%;
+    font-weight: 700;
+    font-size: var(--text-h2);
+    line-height: var(--text-h2--line-height);
+    letter-spacing: var(--text-h2--letter-spacing);
+  }
+
+  .h3 {
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+  }
+
+  /* Mono spec-sheet labels: uppercase, +0.06em (5.2). */
+  .label {
+    font-family: var(--font-mono);
+    font-weight: 400;
+    font-size: var(--text-label);
+    line-height: var(--text-label--line-height);
+    letter-spacing: var(--text-label--letter-spacing);
+    text-transform: uppercase;
+  }
+
+  /* ---- Surfaces: night is the default, day sections break the rhythm (5.1) ---- */
+  .night {
+    background: var(--color-asphalt);
+    color: var(--color-paper);
+    --rule: var(--rule-dark);
+    --muted: var(--color-steel);
+  }
+
+  .day {
+    background: var(--color-paper);
+    color: var(--color-asphalt);
+    color-scheme: light;
+    --rule: var(--rule-light);
+    --muted: var(--color-graphite);
+  }
+
+  .muted {
+    color: var(--muted, var(--color-steel));
+  }
+
+  /* Hairline rule (5.3) */
+  .rule {
+    border: 0;
+    border-top: 1px solid var(--rule, var(--rule-dark));
+  }
+
+  /* ---- Page frame and 12-column grid (5.3) ---- */
+  .frame {
+    width: 100%;
+    max-width: var(--container-content);
+    margin-inline: auto;
+    padding-inline: var(--page-margin);
+  }
+
+  .grid-12 {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    row-gap: 16px;
+  }
+
+  .section {
+    padding-block: var(--section-pad);
+  }
+}
