@@ -3,7 +3,6 @@ import '../styles/global.css';
 import CallBar from '../components/CallBar.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
-import { site } from '../data/site';
 import { alternateFor, langFromPath, type Lang } from '../i18n/routes';
 import { t } from '../i18n/ui';
 
@@ -76,11 +75,6 @@ const fullTitle = title === 'Medialux' ? title : `${title} · Medialux`;
     <a href="#main" class="skip-link">
       {u.skip}
     </a>
-    {site.demo && !bare && (
-      <div class="demo-banner">
-        <p class="frame label text-graphite">{u.demoBanner}</p>
-      </div>
-    )}
     {!bare && <SiteHeader lang={lang} />}
     <main id="main" tabindex="-1">
       <slot />

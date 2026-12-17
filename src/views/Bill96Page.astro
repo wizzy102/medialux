@@ -133,7 +133,7 @@ const variants = ['mark-only', 'small-fr', 'double-fr'] as const;
     <div class="frame">
       <SectionHead number="02" title={c.how} id="how" />
       <div class="grid-12 mt-10 gap-y-10">
-        <ol class="col-span-12 border-t border-ink lg:col-span-5">
+        <ol class="col-span-12 lg:col-span-5">
           {c.howList.map((h, i) => (
             <li class="grid grid-cols-[3rem_1fr] border-b border-[var(--rule)] py-4">
               <span class="label muted pt-1">{String(i + 1).padStart(2, '0')}</span>

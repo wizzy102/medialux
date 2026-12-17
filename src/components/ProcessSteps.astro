@@ -1,6 +1,8 @@
 ---
-/** The four steps (7.1 §6). Durations are not confirmed yet, so they show as "à confirmer". */
-import Todo from './ui/Todo.astro';
+/**
+ * The four steps (7.1 §6). Durations are typical ranges for a Montreal sign shop, standing in
+ * until Medialux confirms its own (CONTENT-GAPS.md).
+ */
 import type { Lang } from '../i18n/routes';
 
 interface Props {
@@ -15,46 +17,61 @@ const steps = {
     {
       title: 'Visite et mesures',
       text: 'Nous venons voir la façade, prendre les mesures et comprendre ce que le propriétaire et la ville permettent.',
+      duration: 'Sous 1 semaine',
     },
     {
       title: 'Design et dessins de permis',
       text: 'Notre studio dessine l’enseigne et prépare les dessins à soumettre au propriétaire et à la municipalité.',
+      duration: '2 à 6 semaines, selon le permis',
     },
     {
       title: 'Fabrication',
       text: 'Les lettres, les logos et les panneaux sont découpés, pliés, câblés et peints dans notre atelier.',
+      duration: '2 à 3 semaines',
     },
     {
       title: 'Installation',
       text: 'Notre équipe installe l’enseigne et la met sous tension.',
+      duration: '1 journée',
     },
   ],
   en: [
     {
       title: 'Site visit and measurements',
       text: 'We come to see the façade, take measurements and find out what the landlord and the city allow.',
+      duration: 'Within 1 week',
     },
     {
       title: 'Design and permit drawings',
       text: 'Our studio designs the sign and prepares the drawings for the landlord and the city.',
+      duration: '2 to 6 weeks, depending on the permit',
     },
     {
       title: 'Fabrication',
       text: 'Letters, logos and panels are cut, bent, wired and painted in our shop.',
+      duration: '2 to 3 weeks',
     },
-    { title: 'Installation', text: 'Our crew installs the sign and powers it on.' },
+    {
+      title: 'Installation',
+      text: 'Our crew installs the sign and powers it on.',
+      duration: '1 day',
+    },
   ],
 }[lang];
 ---
 
+<!-- Subgrid: the text and the duration share rows across columns, so every rule lines up -->
 <ol class="grid-12 gap-y-10">
   {steps.map((s, i) => (
-    <li class="col-span-12 border-t border-ink pt-5 sm:col-span-6 lg:col-span-3">
-      <p class="label muted">{String(i + 1).padStart(2, '0')}</p>
-      <h3 class="h3 mt-3">{s.title}</h3>
-      <p class="mt-3 text-[0.9375rem]">{s.text}</p>
-      <p class="mt-4">
-        <Todo lang={lang} what={lang === 'fr' ? 'durée habituelle' : 'usual duration'} />
+    <li class="col-span-12 row-span-2 grid grid-rows-subgrid gap-y-6 sm:col-span-6 lg:col-span-3">
+      <div>
+        <p class="label muted">{String(i + 1).padStart(2, '0')}</p>
+        <h3 class="h3 mt-3">{s.title}</h3>
+        <p class="mt-3 text-[0.9375rem]">{s.text}</p>
+      </div>
+      <p class="label border-t border-ink pt-3">
+        <span class="muted">{lang === 'fr' ? 'Durée habituelle' : 'Usual duration'}</span>
+        <span class="mt-1 block">{s.duration}</span>
       </p>
     </li>
   ))}

@@ -2,7 +2,10 @@
  * Sign types (plan 1, 6, 7.4). Text is DRAFT: general trade knowledge written for the
  * copywriter and the owner to correct. Nothing here is a claim about Medialux's own
  * capacity, prices or warranties: those stay as visible "à confirmer" tags on the pages.
+ * `lifespan` rows are typical industry figures (LED ratings, materials, energy at about
+ * 0,11 $/kWh, the Hydro-Québec small-business rate), not Medialux guarantees.
  */
+import type { DiagramKind } from '../components/OptionDiagram.astro';
 import type { RouteKey } from '../i18n/routes';
 
 type L = { fr: string; en: string };
@@ -20,8 +23,11 @@ export interface SignType {
   name: L;
   short: L;
   intro: L;
-  variants?: { name: L; text: L }[];
+  /** `diagram`: the shop drawing shown above the option (OptionDiagram.astro) */
+  variants?: { name: L; text: L; diagram?: DiagramKind }[];
   choose?: { pros: LL; cons: LL };
+  /** Typical lifespan and energy use, as spec rows */
+  lifespan?: { label: L; value: L }[];
   priceFactors?: LL;
   faq?: { q: L; a: L }[];
   photoCaption: L;
@@ -45,6 +51,7 @@ export const signTypes: SignType[] = [
     variants: [
       {
         name: { fr: 'Éclairage frontal', en: 'Front-lit' },
+        diagram: 'front-lit',
         text: {
           fr: 'La face en acrylique laisse passer la lumière. C’est l’option la plus lisible la nuit.',
           en: 'Light shines through the acrylic face. The most legible option at night.',
@@ -52,6 +59,7 @@ export const signTypes: SignType[] = [
       },
       {
         name: { fr: 'Rétroéclairage (halo)', en: 'Halo-lit (back-lit)' },
+        diagram: 'halo-lit',
         text: {
           fr: 'La face est opaque et la lumière sort par l’arrière : elle dessine un halo sur le mur. Un rendu plus discret, souvent choisi pour les cliniques, les bureaux et les boutiques.',
           en: 'The face is opaque and light comes out the back, drawing a halo on the wall. A quieter look, often chosen by clinics, offices and boutiques.',
@@ -59,6 +67,7 @@ export const signTypes: SignType[] = [
       },
       {
         name: { fr: 'Frontal et halo', en: 'Front and halo-lit' },
+        diagram: 'front-halo',
         text: {
           fr: 'Les deux à la fois : une face lumineuse et un halo sur le mur.',
           en: 'Both at once: a lit face and a halo on the wall.',
@@ -66,6 +75,7 @@ export const signTypes: SignType[] = [
       },
       {
         name: { fr: 'Non lumineuses', en: 'Non-lit' },
+        diagram: 'non-lit',
         text: {
           fr: 'Des lettres en relief sans éclairage, découpées en aluminium, en acrylique ou en PVC.',
           en: 'Dimensional letters without lighting, cut from aluminum, acrylic or PVC.',
@@ -73,6 +83,7 @@ export const signTypes: SignType[] = [
       },
       {
         name: { fr: 'Fixation directe ou sur rail', en: 'Direct mount or raceway' },
+        diagram: 'mount',
         text: {
           fr: 'Fixées directement au mur, ou montées sur un rail (raceway) qui cache le filage et limite le nombre de trous dans la façade.',
           en: 'Fixed straight to the wall, or mounted on a raceway that hides the wiring and limits the number of holes in the façade.',
@@ -103,6 +114,36 @@ export const signTypes: SignType[] = [
         ],
       },
     },
+    lifespan: [
+      {
+        label: { fr: 'Modules DEL', en: 'LED modules' },
+        value: {
+          fr: 'Environ 50 000 heures, soit une dizaine d’années allumées 12 h par jour',
+          en: 'About 50,000 hours, roughly 10 years lit 12 hours a day',
+        },
+      },
+      {
+        label: { fr: 'Bloc d’alimentation', en: 'Power supply' },
+        value: {
+          fr: '5 à 10 ans; c’est généralement la première pièce à remplacer',
+          en: '5 to 10 years; usually the first part to replace',
+        },
+      },
+      {
+        label: { fr: 'Lettres', en: 'Letters' },
+        value: {
+          fr: 'Aluminium et acrylique : 15 à 20 ans et plus',
+          en: 'Aluminum and acrylic: 15 to 20+ years',
+        },
+      },
+      {
+        label: { fr: 'Consommation', en: 'Energy use' },
+        value: {
+          fr: 'Environ 10 à 25 W par lettre de 60 cm. Dix lettres allumées 12 h par jour : environ 50 à 120 $ d’électricité par année',
+          en: 'About 10 to 25 W per 60 cm (24") letter. Ten letters lit 12 hours a day: about $50 to $120 of electricity a year',
+        },
+      },
+    ],
     priceFactors: {
       fr: [
         'Le nombre de lettres et leur hauteur',
@@ -163,6 +204,7 @@ export const signTypes: SignType[] = [
     variants: [
       {
         name: { fr: 'Logo en boîtier découpé', en: 'Shaped logo cabinet' },
+        diagram: 'logo-cabinet',
         text: {
           fr: 'Un boîtier qui suit le contour du logo, avec une face en acrylique éclairée.',
           en: 'A cabinet that follows the logo outline, with a lit acrylic face.',
@@ -170,6 +212,7 @@ export const signTypes: SignType[] = [
       },
       {
         name: { fr: 'Logo en relief rétroéclairé', en: 'Halo-lit dimensional logo' },
+        diagram: 'logo-halo',
         text: {
           fr: 'Le logo est opaque et la lumière l’entoure d’un halo sur le mur.',
           en: 'The logo is opaque and light surrounds it with a halo on the wall.',
@@ -177,6 +220,7 @@ export const signTypes: SignType[] = [
       },
       {
         name: { fr: 'Logo d’accueil intérieur', en: 'Indoor reception logo' },
+        diagram: 'logo-indoor',
         text: {
           fr: 'Un logo en relief, lumineux ou non, derrière le comptoir d’accueil.',
           en: 'A dimensional logo, lit or not, behind the reception desk.',
@@ -196,6 +240,36 @@ export const signTypes: SignType[] = [
         en: ['Very detailed logos need simplifying to stay legible from a distance.'],
       },
     },
+    lifespan: [
+      {
+        label: { fr: 'Modules DEL', en: 'LED modules' },
+        value: {
+          fr: 'Environ 50 000 heures, soit une dizaine d’années allumées 12 h par jour',
+          en: 'About 50,000 hours, roughly 10 years lit 12 hours a day',
+        },
+      },
+      {
+        label: { fr: 'Bloc d’alimentation', en: 'Power supply' },
+        value: {
+          fr: '5 à 10 ans; c’est généralement la première pièce à remplacer',
+          en: '5 to 10 years; usually the first part to replace',
+        },
+      },
+      {
+        label: { fr: 'Face en acrylique', en: 'Acrylic face' },
+        value: {
+          fr: '10 ans et plus; une face imprimée peut pâlir plus tôt au soleil',
+          en: '10+ years; a printed face can fade sooner in direct sun',
+        },
+      },
+      {
+        label: { fr: 'Consommation', en: 'Energy use' },
+        value: {
+          fr: 'Environ 50 à 100 W par mètre carré de face éclairée. Un logo de 1 m² allumé 12 h par jour : environ 25 à 50 $ par année',
+          en: 'About 50 to 100 W per square metre of lit face. A 1 m² logo lit 12 hours a day: about $25 to $50 a year',
+        },
+      },
+    ],
     priceFactors: {
       fr: [
         'La taille et la complexité du contour',
@@ -244,6 +318,7 @@ export const signTypes: SignType[] = [
     variants: [
       {
         name: { fr: 'Panneau avec lettrage', en: 'Panel with lettering' },
+        diagram: 'fascia-panel',
         text: {
           fr: 'Un panneau en aluminium composite avec vinyle imprimé ou lettres découpées.',
           en: 'An aluminum composite panel with printed vinyl or cut letters.',
@@ -251,6 +326,7 @@ export const signTypes: SignType[] = [
       },
       {
         name: { fr: 'Panneau et lettres lumineuses', en: 'Panel with channel letters' },
+        diagram: 'fascia-letters',
         text: {
           fr: 'Le panneau sert de fond et cache le filage des lettres lumineuses.',
           en: 'The panel acts as a backdrop and hides the channel letter wiring.',
@@ -258,6 +334,7 @@ export const signTypes: SignType[] = [
       },
       {
         name: { fr: 'Éclairage extérieur', en: 'External lighting' },
+        diagram: 'fascia-lit',
         text: {
           fr: 'Un panneau non lumineux éclairé par des projecteurs, une solution économique.',
           en: 'A non-lit panel lit by projectors, an economical option.',
@@ -280,6 +357,33 @@ export const signTypes: SignType[] = [
         en: ['Dimensions are often set by the landlord and the city.'],
       },
     },
+    lifespan: [
+      {
+        label: { fr: 'Panneau en aluminium composite', en: 'Aluminum composite panel' },
+        value: { fr: '15 à 20 ans et plus', en: '15 to 20+ years' },
+      },
+      {
+        label: { fr: 'Vinyle imprimé ou découpé', en: 'Printed or cut vinyl' },
+        value: {
+          fr: 'Vinyle coulé : 7 à 10 ans à l’extérieur; vinyle calandré : 3 à 5 ans',
+          en: 'Cast vinyl: 7 to 10 years outdoors; calendered vinyl: 3 to 5 years',
+        },
+      },
+      {
+        label: { fr: 'Éclairage DEL', en: 'LED lighting' },
+        value: {
+          fr: 'Lettres lumineuses ou projecteurs : environ 50 000 heures',
+          en: 'Channel letters or projectors: about 50,000 hours',
+        },
+      },
+      {
+        label: { fr: 'Consommation', en: 'Energy use' },
+        value: {
+          fr: 'Projecteurs DEL : environ 30 à 50 W chacun; un bandeau de 6 m en demande souvent deux ou trois',
+          en: 'LED projectors: about 30 to 50 W each; a 6 m (20 ft) band often needs two or three',
+        },
+      },
+    ],
     priceFactors: {
       fr: [
         'La longueur du bandeau',
@@ -328,6 +432,7 @@ export const signTypes: SignType[] = [
     variants: [
       {
         name: { fr: 'Néon DEL', en: 'LED neon' },
+        diagram: 'neon-led',
         text: {
           fr: 'Basse tension, peu énergivore, résistant aux chocs. Monté sur un panneau d’acrylique transparent.',
           en: 'Low voltage, energy-efficient, shock-resistant. Mounted on a clear acrylic backer.',
@@ -335,6 +440,7 @@ export const signTypes: SignType[] = [
       },
       {
         name: { fr: 'Néon de verre', en: 'Glass neon' },
+        diagram: 'neon-glass',
         text: {
           fr: 'Des tubes de verre pliés à la main et remplis de gaz. Une lueur unique, mais plus fragile.',
           en: 'Glass tubes bent by hand and filled with gas. A unique glow, but more fragile.',
@@ -357,6 +463,33 @@ export const signTypes: SignType[] = [
         en: ['Very thin lines or small details read poorly from a distance.'],
       },
     },
+    lifespan: [
+      {
+        label: { fr: 'Néon DEL', en: 'LED neon' },
+        value: { fr: '30 000 à 50 000 heures', en: '30,000 to 50,000 hours' },
+      },
+      {
+        label: { fr: 'Néon de verre', en: 'Glass neon' },
+        value: {
+          fr: 'Tubes : 8 à 15 ans; transformateur : 5 à 10 ans',
+          en: 'Tubes: 8 to 15 years; transformer: 5 to 10 years',
+        },
+      },
+      {
+        label: { fr: 'Consommation, néon DEL', en: 'Energy use, LED neon' },
+        value: {
+          fr: 'Environ 8 à 15 W par mètre de tube',
+          en: 'About 8 to 15 W per metre of tube',
+        },
+      },
+      {
+        label: { fr: 'Consommation, néon de verre', en: 'Energy use, glass neon' },
+        value: {
+          fr: 'Environ 3 à 5 fois plus que le néon DEL, pour le même dessin',
+          en: 'About 3 to 5 times more than LED neon, for the same drawing',
+        },
+      },
+    ],
     priceFactors: {
       fr: [
         'La longueur totale de tube',
@@ -388,27 +521,269 @@ export const signTypes: SignType[] = [
   {
     id: 'light-boxes',
     route: 'lightBoxes',
-    page: false,
+    page: true,
     slug: { fr: 'caissons-lumineux', en: 'light-boxes' },
     name: { fr: 'Caissons lumineux', en: 'Light boxes' },
     short: {
       fr: 'Un boîtier éclairé avec une face translucide imprimée.',
       en: 'A lit cabinet with a printed translucent face.',
     },
-    intro: { fr: '', en: '' },
+    intro: {
+      fr: 'Le caisson lumineux est un boîtier en aluminium éclairé de l’intérieur par des DEL et fermé par une face translucide imprimée. C’est la façon la plus économique d’avoir une grande enseigne lumineuse, et la face se remplace facilement quand l’image change.',
+      en: 'A light box is an aluminum cabinet lit from inside by LEDs and closed with a printed translucent face. It is the most economical way to get a large lit sign, and the face is easy to replace when the branding changes.',
+    },
+    variants: [
+      {
+        name: { fr: 'Simple face', en: 'Single-sided' },
+        diagram: 'box-single',
+        text: {
+          fr: 'Fixé à plat sur la façade, avec une seule face éclairée.',
+          en: 'Mounted flat on the façade, with one lit face.',
+        },
+      },
+      {
+        name: { fr: 'Double face, en drapeau', en: 'Double-sided, projecting' },
+        diagram: 'box-double',
+        text: {
+          fr: 'Perpendiculaire au mur, sur une potence : on le voit des deux côtés du trottoir.',
+          en: 'Perpendicular to the wall on a bracket, so it is seen from both directions along the sidewalk.',
+        },
+      },
+      {
+        name: { fr: 'Lettres poussées', en: 'Push-through letters' },
+        diagram: 'box-pushthrough',
+        text: {
+          fr: 'Une face en aluminium découpée que traversent des lettres en acrylique : seule l’écriture s’allume. Un rendu plus haut de gamme.',
+          en: 'A routed aluminum face with acrylic letters pushed through it, so only the lettering lights up. A more upscale look.',
+        },
+      },
+    ],
+    choose: {
+      pros: {
+        fr: [
+          'Le format lumineux le moins coûteux, à taille égale.',
+          'Une grande surface pour un logo, des couleurs ou une image.',
+          'La face se remplace sans changer le caisson.',
+        ],
+        en: [
+          'The least expensive lit format for the size.',
+          'A large surface for a logo, colours or an image.',
+          'The face can be replaced without changing the cabinet.',
+        ],
+      },
+      cons: {
+        fr: [
+          'Un rendu plus « boîte » que des lettres détachées.',
+          'Certaines municipalités et certains propriétaires limitent les caissons à face pleine.',
+        ],
+        en: [
+          'A boxier look than individual letters.',
+          'Some cities and landlords restrict full-face light boxes.',
+        ],
+      },
+    },
+    lifespan: [
+      {
+        label: { fr: 'Modules DEL', en: 'LED modules' },
+        value: {
+          fr: 'Environ 50 000 heures, soit une dizaine d’années allumées 12 h par jour',
+          en: 'About 50,000 hours, roughly 10 years lit 12 hours a day',
+        },
+      },
+      {
+        label: { fr: 'Bloc d’alimentation', en: 'Power supply' },
+        value: {
+          fr: '5 à 10 ans; c’est généralement la première pièce à remplacer',
+          en: '5 to 10 years; usually the first part to replace',
+        },
+      },
+      {
+        label: { fr: 'Face', en: 'Face' },
+        value: {
+          fr: 'Polycarbonate ou acrylique : 7 à 10 ans; l’impression peut pâlir plus tôt au soleil',
+          en: 'Polycarbonate or acrylic: 7 to 10 years; the print can fade sooner in direct sun',
+        },
+      },
+      {
+        label: { fr: 'Consommation', en: 'Energy use' },
+        value: {
+          fr: 'Environ 50 à 100 W par mètre carré de face. Un caisson de 1 × 3 m allumé 12 h par jour : environ 70 à 145 $ par année',
+          en: 'About 50 to 100 W per square metre of face. A 1 × 3 m box lit 12 hours a day: about $70 to $145 a year',
+        },
+      },
+    ],
+    priceFactors: {
+      fr: [
+        'Les dimensions du caisson',
+        'Simple ou double face',
+        'Le type de face : imprimée, découpée ou à lettres poussées',
+        'La fixation : murale ou sur potence',
+        'L’accès à la façade pour l’installation',
+      ],
+      en: [
+        'Cabinet size',
+        'Single or double-sided',
+        'Face type: printed, routed or push-through',
+        'Mounting: on the wall or on a bracket',
+        'Access to the façade for installation',
+      ],
+    },
+    faq: [
+      {
+        q: {
+          fr: 'Peut-on changer seulement la face?',
+          en: 'Can we replace just the face?',
+        },
+        a: {
+          fr: 'Oui. Le caisson reste en place : on imprime et on pose une nouvelle face, par exemple après un changement de logo ou de commerce.',
+          en: 'Yes. The cabinet stays in place: we print and fit a new face, for example after a new logo or a new business moves in.',
+        },
+      },
+      {
+        q: {
+          fr: 'Un caisson en drapeau demande-t-il un permis?',
+          en: 'Does a projecting light box need a permit?',
+        },
+        a: {
+          fr: 'Presque toujours, puisqu’il dépasse au-dessus du trottoir. La municipalité impose aussi une hauteur libre minimale sous l’enseigne. Nous préparons les dessins à soumettre.',
+          en: 'Almost always, since it hangs over the sidewalk. The city also sets a minimum clearance under the sign. We prepare the drawings to submit.',
+        },
+      },
+    ],
     photoCaption: { fr: 'Caisson lumineux', en: 'Light box' },
   },
   {
     id: 'pylons',
     route: 'pylons',
-    page: false,
+    page: true,
     slug: { fr: 'pylones', en: 'pylons' },
     name: { fr: 'Pylônes', en: 'Pylons' },
     short: {
       fr: 'Une enseigne autoportante, visible de la route.',
       en: 'A freestanding sign, visible from the road.',
     },
-    intro: { fr: '', en: '' },
+    intro: {
+      fr: 'Le pylône est une enseigne autoportante, montée sur sa propre fondation en béton. On le voit de la route et de loin : c’est le choix des centres commerciaux, des stations-service, des concessionnaires et des commerces en retrait de la rue.',
+      en: 'A pylon is a freestanding sign on its own concrete footing. It is seen from the road and from a distance, which makes it the choice of plazas, gas stations, dealerships and businesses set back from the street.',
+    },
+    variants: [
+      {
+        name: { fr: 'Pylône pour un commerce', en: 'Single-business pylon' },
+        diagram: 'pylon-single',
+        text: {
+          fr: 'Un caisson lumineux ou des lettres en haut d’une colonne habillée.',
+          en: 'A light box or letters on top of a clad column.',
+        },
+      },
+      {
+        name: { fr: 'Pylône multilocataires', en: 'Multi-tenant pylon' },
+        diagram: 'pylon-multi',
+        text: {
+          fr: 'Un en-tête pour le centre et un panneau par locataire, qui se remplace quand un commerce change.',
+          en: 'A header for the plaza and one panel per tenant, replaced when a tenant changes.',
+        },
+      },
+      {
+        name: { fr: 'Enseigne monument', en: 'Monument sign' },
+        diagram: 'pylon-monument',
+        text: {
+          fr: 'Une enseigne basse et large sur une base pleine, souvent en maçonnerie, à l’entrée d’un terrain.',
+          en: 'A low, wide sign on a solid base, often masonry, at the entrance to a property.',
+        },
+      },
+    ],
+    choose: {
+      pros: {
+        fr: [
+          'Visible de loin, même quand la façade est cachée ou en retrait.',
+          'Regroupe plusieurs commerces sur une seule structure.',
+        ],
+        en: [
+          'Seen from a distance, even when the façade is hidden or set back.',
+          'Groups several businesses on one structure.',
+        ],
+      },
+      cons: {
+        fr: [
+          'Demande un permis et, souvent, des plans de structure signés par un ingénieur.',
+          'La hauteur et la surface sont limitées par le règlement de zonage.',
+        ],
+        en: [
+          'Needs a permit and, often, structural drawings stamped by an engineer.',
+          'Height and sign area are limited by the zoning bylaw.',
+        ],
+      },
+    },
+    lifespan: [
+      {
+        label: { fr: 'Structure', en: 'Structure' },
+        value: {
+          fr: 'Acier galvanisé ou peint : 25 ans et plus',
+          en: 'Galvanized or painted steel: 25+ years',
+        },
+      },
+      {
+        label: { fr: 'Faces et panneaux', en: 'Faces and panels' },
+        value: {
+          fr: '7 à 10 ans; les panneaux de locataires se changent un par un',
+          en: '7 to 10 years; tenant panels are replaced one at a time',
+        },
+      },
+      {
+        label: { fr: 'Modules DEL', en: 'LED modules' },
+        value: {
+          fr: 'Environ 50 000 heures, soit une dizaine d’années allumées 12 h par jour',
+          en: 'About 50,000 hours, roughly 10 years lit 12 hours a day',
+        },
+      },
+      {
+        label: { fr: 'Consommation', en: 'Energy use' },
+        value: {
+          fr: 'Comme un caisson : environ 50 à 100 W par mètre carré de face éclairée, pour chaque côté',
+          en: 'Like a light box: about 50 to 100 W per square metre of lit face, for each side',
+        },
+      },
+    ],
+    priceFactors: {
+      fr: [
+        'La hauteur et la surface d’affichage',
+        'Le nombre de faces et de panneaux',
+        'La fondation : excavation, béton et ancrages',
+        'L’habillage de la colonne',
+        'Les permis et les plans d’ingénieur',
+        'Le raccordement électrique jusqu’au pylône',
+      ],
+      en: [
+        'Height and sign area',
+        'Number of faces and panels',
+        'The footing: excavation, concrete and anchors',
+        'Column cladding',
+        'Permits and engineering drawings',
+        'Running power out to the pylon',
+      ],
+    },
+    faq: [
+      {
+        q: {
+          fr: 'Faut-il un permis pour un pylône?',
+          en: 'Does a pylon need a permit?',
+        },
+        a: {
+          fr: 'Oui, presque toujours : un permis de la municipalité, des plans de structure et de fondation, et le respect des distances par rapport à la rue et aux fils électriques.',
+          en: 'Yes, almost always: a city permit, structural and footing drawings, and the required distances from the street and power lines.',
+        },
+      },
+      {
+        q: {
+          fr: 'Peut-on réutiliser la structure d’un pylône existant?',
+          en: 'Can an existing pylon structure be reused?',
+        },
+        a: {
+          fr: 'Souvent, oui. Si la structure est en bon état, on remplace seulement les caissons ou les faces.',
+          en: 'Often, yes. If the structure is sound, we replace only the cabinets or the faces.',
+        },
+      },
+    ],
     photoCaption: { fr: 'Pylône', en: 'Pylon' },
   },
 ];

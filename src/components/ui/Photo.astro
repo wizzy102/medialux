@@ -5,6 +5,7 @@
  */
 import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
+import { site } from '../../data/site';
 import type { Lang } from '../../i18n/routes';
 import { t } from '../../i18n/ui';
 
@@ -32,18 +33,32 @@ const {
   tone = 'day',
   class: className,
 } = Astro.props;
+
+// Temporary web photos (src/assets/placeholders/) fill every empty frame in the presentation
+// build. Delete that folder and this block once the real photos are in.
+const pool = import.meta.glob<{ default: ImageMetadata }>('../../assets/placeholders/*.jpg', {
+  eager: true,
+});
+const stockPool = tone === 'night' ? 'night' : 'day';
+const stock = Object.entries(pool)
+  .filter(([path]) => path.includes(`/${stockPool}-`))
+  .map(([, m]) => m.default);
+let hash = 0;
+for (const ch of alt) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+const fallback = site.demo && !src && stock.length ? stock[hash % stock.length] : undefined;
+const shown = src ?? fallback;
 ---
 
-{src ? (
+{shown ? (
   <Image
-    src={src}
+    src={shown}
     alt={alt}
     sizes={sizes}
     widths={[480, 800, 1200, 1600, 2400]}
     loading={priority ? 'eager' : 'lazy'}
     fetchpriority={priority ? 'high' : 'auto'}
     class:list={['photo', className]}
-    style={`aspect-ratio: ${ratio}`}
+    style={`aspect-ratio: ${ratio}; object-fit: cover`}
   />
 ) : (
   <div

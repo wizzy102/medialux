@@ -1,6 +1,6 @@
 /**
- * JSON-LD (plan 9.3). Only confirmed facts: no address, hours or geo until Medialux gives
- * them (see CONTENT-GAPS.md).
+ * JSON-LD (plan 9.3). Only confirmed facts. No address or geo: Medialux doesn't publish one.
+ * No hours until Medialux gives them (see CONTENT-GAPS.md).
  */
 import { site } from '../data/site';
 import { pathFor, type Lang } from '../i18n/routes';
@@ -16,7 +16,7 @@ export function businessSchema(lang: Lang): Record<string, unknown> {
     url: new URL(pathFor('home', lang), BASE).href,
     telephone: site.phone.tel,
     areaServed: { '@type': 'State', name: 'Québec' },
-    sameAs: [site.instagram.url],
+    sameAs: [site.instagram.url, site.facebook.url],
     logo: `${BASE}/brand/medialux-logo-light.svg`,
   };
 }

@@ -1,7 +1,7 @@
 ---
 /**
  * Sign types as a typographic list (7.1 §5), not cards: big name, one line, small photo
- * (inline on mobile, shown on hover on desktop), arrow. Types without their own page link
+ * (mobile only), arrow. Types without their own page link
  * to the quote form with the type pre-selected.
  */
 import Photo from './ui/Photo.astro';
@@ -11,15 +11,17 @@ import { pathFor, type Lang } from '../i18n/routes';
 interface Props {
   lang: Lang;
   headingLevel?: 'h2' | 'h3';
+  /** Draw the top rule; off when a SectionHead rule already sits right above. */
+  ruled?: boolean;
 }
 
-const { lang, headingLevel = 'h3' } = Astro.props;
+const { lang, headingLevel = 'h3', ruled = true } = Astro.props;
 const H = headingLevel;
 const quote = pathFor('quote', lang);
 const onRequest = lang === 'fr' ? 'Sur soumission' : 'By quote';
 ---
 
-<ul class="sign-list border-t border-ink">
+<ul class:list={['sign-list', { 'border-t border-ink': ruled }]}>
   {signTypes.map((s, i) => (
     <li>
       <a href={s.page ? pathFor(s.route, lang) : `${quote}?type=${s.id}`} class="row-link sign-row">
@@ -102,36 +104,9 @@ const onRequest = lang === 'fr' ? 'Sur soumission' : 'By quote';
       justify-self: end;
     }
 
-    /* Desktop: the photo appears on hover, beside the description */
+    /* Desktop: type only, no photo */
     .sign-thumb {
-      position: absolute;
-      right: 4.5rem;
-      top: 50%;
-      width: 200px;
-      margin: 0;
-      opacity: 0;
-      transform: translateY(-50%) scale(0.97);
-      transition:
-        opacity 200ms var(--ease-sign),
-        transform 200ms var(--ease-sign);
-      pointer-events: none;
-    }
-
-    .sign-row:hover .sign-thumb,
-    .sign-row:focus-visible .sign-thumb {
-      opacity: 1;
-      transform: translateY(-50%) scale(1);
-    }
-
-    .sign-row:hover .sign-short,
-    .sign-row:focus-visible .sign-short {
-      opacity: 0.15;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .sign-thumb {
-      transition: none;
+      display: none;
     }
   }
 </style>

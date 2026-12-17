@@ -10,6 +10,8 @@ const pairs: [fr: string, en: string][] = [
   ['/enseignes/logos-lumineux-del/', '/en/signs/led-logo-signs/'],
   ['/enseignes/enseignes-de-facade/', '/en/signs/fascia-signs/'],
   ['/enseignes/neon/', '/en/signs/neon-signs/'],
+  ['/enseignes/caissons-lumineux/', '/en/signs/light-boxes/'],
+  ['/enseignes/pylones/', '/en/signs/pylons/'],
   ['/atelier/', '/en/shop/'],
   ['/au-dela-de-l-enseigne/', '/en/beyond-signs/'],
   ['/loi-96-enseignes/', '/en/bill-96-signs/'],

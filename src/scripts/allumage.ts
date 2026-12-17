@@ -14,7 +14,8 @@ export function initAllumage(): void {
 
   const q = <T extends Element>(sel: string) => Array.from(wall.querySelectorAll<T>(sel));
   const one = <T extends Element>(sel: string) => wall.querySelector<T>(sel)!;
-  const halo = (k: string) => one<SVGPathElement>(`[data-halo="${k}"]`);
+  /** The halo of a letter: its tight core and its wide falloff. */
+  const halo = (k: string) => q<SVGPathElement>(`[data-halo="${k}"]`);
   const lit = (k: string) => one<SVGPathElement>(`[data-lit="${k}"]`);
   const media = ['l-m', 'l-e', 'l-d', 'l-i', 'l-a'];
   const lux = ['l-l', 'l-u'];
@@ -46,9 +47,9 @@ export function initAllumage(): void {
 
   /** The power-on beat alone (also used by the light switch). Times in ms from `at`. */
   const powerOn = (list: Animation[], at: number) => {
-    media.forEach((k, i) => fade(list, [halo(k)], 0, 1, at + i * 70, 180));
+    media.forEach((k, i) => fade(list, halo(k), 0, 1, at + i * 70, 180));
     // The i-dot catches for two frames before staying on: the only flicker on the site.
-    for (const el of [lit('l-i-dot'), halo('l-i-dot')]) {
+    for (const el of [lit('l-i-dot'), ...halo('l-i-dot')]) {
       list.push(
         el.animate(
           [
@@ -61,9 +62,9 @@ export function initAllumage(): void {
         ),
       );
     }
-    fade(list, [...lux.map(lit), ...lux.map(halo)], 0, 1, at + media.length * 70 + 100, 250);
+    fade(list, [...lux.map(lit), ...lux.flatMap(halo)], 0, 1, at + media.length * 70 + 100, 250);
     // The X snaps on last, like the main switch.
-    fade(list, [...xs.map(lit), ...xs.map(halo)], 0, 1, at + 850, 60);
+    fade(list, [...xs.map(lit), ...xs.flatMap(halo)], 0, 1, at + 850, 60);
   };
 
   // ---- Light switch ----

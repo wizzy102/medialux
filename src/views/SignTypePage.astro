@@ -3,12 +3,12 @@
 import Base from '../layouts/Base.astro';
 import CtaBlock from '../components/CtaBlock.astro';
 import FaqList from '../components/FaqList.astro';
+import OptionDiagram from '../components/OptionDiagram.astro';
 import LetterAnatomy from '../components/LetterAnatomy.astro';
 import PageIntro from '../components/PageIntro.astro';
 import ProjectIndex from '../components/ProjectIndex.astro';
 import Photo from '../components/ui/Photo.astro';
 import SectionHead from '../components/ui/SectionHead.astro';
-import Todo from '../components/ui/Todo.astro';
 import type { SignType } from '../data/signTypes';
 import { getProjects } from '../lib/projects';
 import { breadcrumbSchema } from '../lib/schema';
@@ -36,9 +36,10 @@ const c = fr
       choose: 'Quand les choisir',
       pros: 'Pour',
       cons: 'À considérer',
-      lifespan: 'durée de vie typique et consommation d’énergie, selon Medialux',
+      lifespan: 'Durée de vie et consommation typiques',
+      lifespanNote:
+        'Ordres de grandeur courants dans l’industrie. Les chiffres réels dépendent des composants, de l’exposition et des heures d’allumage.',
       price: 'Ce qui fait varier le prix',
-      priceGap: 'fourchettes de prix, seulement si Medialux accepte de les publier',
       work: 'Nos réalisations',
       noWork: 'Les projets de ce type seront ajoutés avec les photos.',
       faq: 'Questions fréquentes',
@@ -53,9 +54,10 @@ const c = fr
       choose: 'When to choose them',
       pros: 'For',
       cons: 'To consider',
-      lifespan: 'typical lifespan and energy use, from Medialux',
+      lifespan: 'Typical lifespan and energy use',
+      lifespanNote:
+        'Common industry figures. Real numbers depend on the components, exposure and hours lit.',
       price: 'What changes the price',
-      priceGap: 'price ranges, only if Medialux agrees to publish them',
       work: 'Our work',
       noWork: 'Projects of this type will be added with the photos.',
       faq: 'Frequently asked questions',
@@ -118,10 +120,19 @@ const num = () => String(++n).padStart(2, '0');
       <div class="frame">
         <SectionHead number={num()} title={c.variants} id="variants" />
         <dl class="grid-12 mt-10 gap-y-8">
-          {type.variants.map((v) => (
-            <div class="col-span-12 border-t border-[var(--rule)] pt-4 md:col-span-6 lg:col-span-4">
+          {type.variants.map((v, i) => (
+            <div class="col-span-12 flex flex-col md:col-span-6 lg:col-span-4">
               <dt class="h3">{v.name[lang]}</dt>
               <dd class="mt-3 text-graphite">{v.text[lang]}</dd>
+              {v.diagram && (
+                <dd class="order-first mb-5">
+                  <OptionDiagram
+                    kind={v.diagram}
+                    lang={lang}
+                    fig={`Fig. ${String(i + 1).padStart(2, '0')}`}
+                  />
+                </dd>
+              )}
             </div>
           ))}
         </dl>
@@ -161,9 +172,20 @@ const num = () => String(++n).padStart(2, '0');
               ))}
             </ul>
           </div>
-          <div class="col-span-12">
-            <Todo lang={lang} what={c.lifespan} />
-          </div>
+          {type.lifespan && (
+            <div class="col-span-12 lg:col-span-11">
+              <h3 class="label muted">{c.lifespan}</h3>
+              <dl class="spec-sheet mt-4">
+                {type.lifespan.map((row) => (
+                  <>
+                    <dt class="label muted">{row.label[lang]}</dt>
+                    <dd>{row.value[lang]}</dd>
+                  </>
+                ))}
+              </dl>
+              <p class="muted mt-3 text-[0.875rem]">{c.lifespanNote}</p>
+            </div>
+          )}
         </div>
       </div>
     </section>
@@ -173,7 +195,7 @@ const num = () => String(++n).padStart(2, '0');
     <section class="section pt-0" aria-labelledby="price">
       <div class="frame">
         <SectionHead number={num()} title={c.price} id="price" />
-        <ol class="mt-10 border-t border-ink">
+        <ol class="mt-6">
           {type.priceFactors[lang].map((f, i) => (
             <li class="grid grid-cols-[3rem_1fr] border-b border-[var(--rule)] py-4">
               <span class="label muted pt-1">{String(i + 1).padStart(2, '0')}</span>
@@ -181,9 +203,6 @@ const num = () => String(++n).padStart(2, '0');
             </li>
           ))}
         </ol>
-        <div class="mt-6">
-          <Todo lang={lang} what={c.priceGap} />
-        </div>
       </div>
     </section>
   )}
@@ -223,7 +242,7 @@ const num = () => String(++n).padStart(2, '0');
 
   <section class="section pt-0" aria-label={c.b96}>
     <div class="frame">
-      <p class="border-t border-ink pt-6">
+      <p class="pt-6">
         <span class="h3">{c.b96}</span>
         <a href={pathFor('bill96', lang)} class="link ml-2 whitespace-nowrap">
           {c.b96Link}{' '}

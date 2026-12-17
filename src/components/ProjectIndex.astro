@@ -2,8 +2,8 @@
 /**
  * Project index (2.2 §3, 5.4, 7.2): a dense typographic table — number, client, sign type,
  * city, year — with filter chips that work without a reload and update `?type=` so a
- * filtered view can be shared. Desktop: a small photo follows the hovered row.
- * Mobile: each row shows its thumbnail. Without JS every project is listed.
+ * filtered view can be shared. Desktop: type only, no photos.
+ * Mobile and tablet: each row shows its thumbnail. Without JS every project is listed.
  */
 import Photo from './ui/Photo.astro';
 import Todo from './ui/Todo.astro';
@@ -69,7 +69,7 @@ const L = {
     </div>
   )}
 
-  <table class="pi-table">
+  <table class:list={['pi-table', { 'pi-ruled': filters }]}>
     <caption class="sr-only">{caption}</caption>
     <thead>
       <tr>
@@ -115,30 +115,16 @@ const L = {
   <p class="mt-8 hidden" data-empty>
     {L.none}
   </p>
-
-  <div class="pi-preview" aria-hidden="true" data-preview>
-    {projects.map((p) => {
-      const photo = photoOf(p, ['night', 'day', 'detail']);
-      return (
-        <div data-preview-for={p.id}>
-          <Photo
-            lang={lang}
-            alt={photo.alt[lang]}
-            src={photo.src}
-            ratio="4/3"
-            tone="night"
-            sizes="320px"
-          />
-        </div>
-      );
-    })}
-  </div>
 </div>
 
 <style>
   .pi-table {
     width: 100%;
     border-collapse: collapse;
+  }
+
+  /* With filters the table needs its own top rule; without, a section rule sits right above */
+  .pi-ruled {
     border-top: 1px solid var(--color-ink);
   }
 
@@ -193,12 +179,7 @@ const L = {
     margin-top: 12px;
   }
 
-  .pi-thumb :global(.photo-label),
-  .pi-preview :global(.photo-label) {
-    display: none;
-  }
-
-  .pi-preview {
+  .pi-thumb :global(.photo-label) {
     display: none;
   }
 
@@ -240,33 +221,9 @@ const L = {
     }
   }
 
-  @media (min-width: 64rem) and (hover: hover) {
+  @media (min-width: 64rem) {
     .pi-thumb {
       display: none;
-    }
-
-    .pi-preview {
-      display: block;
-      position: fixed;
-      left: 0;
-      top: 0;
-      z-index: 30;
-      width: 280px;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 150ms var(--ease-sign);
-    }
-
-    .pi-preview[data-on] {
-      opacity: 1;
-    }
-
-    .pi-preview > div {
-      display: none;
-    }
-
-    .pi-preview > div[data-on] {
-      display: block;
     }
   }
 </style>
@@ -305,33 +262,5 @@ const L = {
     city?.addEventListener('change', () => apply(current(), false));
     const initial = new URL(location.href).searchParams.get('type') ?? '';
     if (initial && chips.some((c) => c.dataset.filter === initial)) apply(initial, false);
-
-    // Desktop hover preview that follows the pointer.
-    const preview = root.querySelector<HTMLElement>('[data-preview]');
-    if (preview && matchMedia('(min-width: 64rem) and (hover: hover)').matches) {
-      const items = new Map(
-        Array.from(preview.querySelectorAll<HTMLElement>('[data-preview-for]')).map((el) => [
-          el.dataset.previewFor,
-          el,
-        ]),
-      );
-      for (const r of rows) {
-        const id = r
-          .querySelector<HTMLAnchorElement>('.pi-link')
-          ?.pathname.split('/')
-          .filter(Boolean)
-          .pop();
-        r.addEventListener('pointerenter', () => {
-          for (const el of items.values()) delete el.dataset.on;
-          const el = items.get(id);
-          if (el) el.dataset.on = '';
-          preview.dataset.on = '';
-        });
-        r.addEventListener('pointerleave', () => delete preview.dataset.on);
-        r.addEventListener('pointermove', (e) => {
-          preview.style.transform = `translate(${e.clientX + 24}px, ${e.clientY - 100}px)`;
-        });
-      }
-    }
   }
 </script>

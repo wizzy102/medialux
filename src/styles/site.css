@@ -24,13 +24,6 @@
     top: 12px;
   }
 
-  /* ---- Presentation banner ---- */
-  .demo-banner {
-    background: var(--color-fog);
-    border-bottom: 1px solid var(--rule);
-    padding-block: 8px;
-  }
-
   /* ---- Header ---- */
   .site-header {
     position: sticky;
@@ -38,11 +31,6 @@
     z-index: 50;
     background: var(--color-white);
     border-bottom: 1px solid var(--rule);
-    transition: transform 250ms var(--ease-sign);
-  }
-
-  .site-header[data-hidden='true'] {
-    transform: translateY(-100%);
   }
 
   .site-header-inner {

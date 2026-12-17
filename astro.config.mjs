@@ -8,6 +8,7 @@ export default defineConfig({
   site: 'https://medialux.ca',
   output: 'static',
   trailingSlash: 'ignore',
+  devToolbar: { enabled: false },
   i18n: {
     locales: ['fr', 'en'],
     defaultLocale: 'fr',

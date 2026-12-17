@@ -130,27 +130,6 @@ const isCurrent = (key: RouteKey) => {
 </div>
 
 <script>
-  // Hide on scroll down, show on scroll up.
-  const header = document.querySelector<HTMLElement>('[data-site-header]');
-  let lastY = window.scrollY;
-  let ticking = false;
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (ticking || !header) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        const y = window.scrollY;
-        const goingDown = y > lastY && y > 120;
-        header.dataset.hidden =
-          goingDown && !header.contains(document.activeElement) ? 'true' : 'false';
-        lastY = y;
-        ticking = false;
-      });
-    },
-    { passive: true },
-  );
-
   // Mobile menu: open, close, Escape, focus back on the button.
   const panel = document.querySelector<HTMLElement>('[data-menu-panel]');
   const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]');

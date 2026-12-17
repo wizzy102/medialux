@@ -253,7 +253,7 @@ const x = [p['x-fwd'], p['x-back']];
   <figcaption class="anatomy-legend col-span-12 lg:col-span-4">
     <ol class="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-1">
       {parts.map((part, i) => (
-        <li class="border-t border-ink pt-3">
+        <li class="anatomy-step border-t border-ink pt-3" data-step>
           <p class="label">
             <span class="muted">{String(i + 1).padStart(2, '0')}</span> {part.name[lang]}
           </p>
@@ -375,9 +375,52 @@ const x = [p['x-fwd'], p['x-back']];
     opacity: 1;
   }
 
+  /* ---- Scroll assembly (anatomy.ts sets data-scrub on the section) ---- */
+  .anatomy-step {
+    transition:
+      opacity 250ms var(--ease-sign),
+      border-color 250ms var(--ease-sign);
+  }
+
+  /* Desktop: the full legend stays readable, the step being built is marked in amber
+     (not dimming the others: that would break text contrast) */
+  :global([data-scrub]) .anatomy-step[data-active] {
+    border-top-color: var(--color-lit);
+    box-shadow: inset 0 2px 0 var(--color-lit);
+  }
+
+  :global([data-scrub]) .anatomy-step[data-active] .muted {
+    color: var(--color-lit-text);
+  }
+
+  /* Phones and tablets: one step at a time, in a single slot, so the pinned drawing fits */
+  @media (max-width: 63.99rem) {
+    :global([data-scrub]) .anatomy-legend {
+      margin-top: 20px;
+    }
+
+    :global([data-scrub]) .anatomy-legend ol {
+      grid-template-columns: 1fr;
+    }
+
+    :global([data-scrub]) .anatomy-step {
+      grid-area: 1 / 1;
+    }
+
+    :global([data-scrub]) .anatomy-step:not([data-active]) {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    :global([data-scrub]) .anatomy-done {
+      margin-top: 16px;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .a-face-lit,
-    .anatomy-glow {
+    .anatomy-glow,
+    .anatomy-step {
       transition: none;
     }
   }

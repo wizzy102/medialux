@@ -37,6 +37,8 @@ const order = [
 ] as const;
 const inkParts = ['l-m', 'l-e', 'l-d', 'l-i', 'l-a'] as const; // halo-lit, black faces
 const litParts = ['l-i-dot', 'l-l', 'l-u', 'x-fwd', 'x-back'] as const; // front-lit amber
+// Depth of the channel letters' returns, drawn as stacked copies down and to the right.
+const returnSteps = [2.4, 1.6, 0.8];
 
 // DRAFT(fr): owner approves the final wording (plan 7.1)
 const copy = {
@@ -79,8 +81,12 @@ const copy = {
       <!-- The halo is its own layer so its slow "breathing" runs on the compositor -->
       <svg class="hero-halo" viewBox="-10 0 960 210" aria-hidden="true" focusable="false">
         <defs>
-          <filter id="hero-halo" x="-30%" y="-60%" width="160%" height="220%">
-            <feGaussianBlur stdDeviation="6"></feGaussianBlur>
+          <!-- Two falloffs, like real LEDs washing a wall: a tight core and a wide spill -->
+          <filter id="hero-halo-core" x="-20%" y="-40%" width="140%" height="180%">
+            <feGaussianBlur stdDeviation="3"></feGaussianBlur>
+          </filter>
+          <filter id="hero-halo-spill" x="-40%" y="-80%" width="180%" height="260%">
+            <feGaussianBlur stdDeviation="13"></feGaussianBlur>
           </filter>
           <!-- Light falls on corrugated metal: every 6th unit is in shadow -->
           <pattern id="hero-ribs" width="6" height="10" patternUnits="userSpaceOnUse">
@@ -100,7 +106,15 @@ const copy = {
         </defs>
         <!-- Halo thrown on the wall -->
         <g mask="url(#hero-rib-mask)">
-          <g filter="url(#hero-halo)" fill="#F0A431">
+          <g filter="url(#hero-halo-spill)" fill="#F0A431" opacity="0.9">
+            {inkParts.map((k) => (
+              <path d={p[k]} data-halo={k} transform="translate(0 3)" />
+            ))}
+            {litParts.map((k) => (
+              <path d={p[k]} data-halo={k} />
+            ))}
+          </g>
+          <g filter="url(#hero-halo-core)" fill="#FFB845">
             {inkParts.map((k) => (
               <path d={p[k]} data-halo={k} transform="translate(0 2)" />
             ))}
@@ -115,6 +129,15 @@ const copy = {
           <clipPath id="hero-wipe">
             <rect class="hero-wipe" x="-10" y="0" width="960" height="210"></rect>
           </clipPath>
+          <filter id="hero-shadow" x="-10%" y="-30%" width="120%" height="160%">
+            <feGaussianBlur stdDeviation="4"></feGaussianBlur>
+          </filter>
+          <!-- LEDs behind acrylic: brightest in the middle of the face -->
+          <linearGradient id="hero-lit-face" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#F0A431"></stop>
+            <stop offset="0.5" stop-color="#FFC25A"></stop>
+            <stop offset="1" stop-color="#E5962A"></stop>
+          </linearGradient>
         </defs>
 
         <!-- Shop drawing: faint outlines, then the router pass -->
@@ -131,6 +154,25 @@ const copy = {
 
         <!-- Faces, laid on with a wipe -->
         <g clip-path="url(#hero-wipe)">
+          <!-- Standoff shadow: the letters sit away from the wall -->
+          <g class="hero-shadow" filter="url(#hero-shadow)" transform="translate(7 9)">
+            {order.map((k) => (
+              <path d={p[k]} />
+            ))}
+          </g>
+          <!-- Returns: the aluminium sides of the channel letters -->
+          <g class="hero-returns">
+            {returnSteps.map((d) => (
+              <g transform={`translate(${d} ${d * 1.2})`}>
+                {[...inkParts, 'kufic' as const].map((k) => (
+                  <path d={p[k]} class="hero-return-ink" />
+                ))}
+                {litParts.map((k) => (
+                  <path d={p[k]} class="hero-return-lit" />
+                ))}
+              </g>
+            ))}
+          </g>
           <g class="hero-face-ink">
             {inkParts.map((k) => (
               <path d={p[k]} />
@@ -196,10 +238,15 @@ const copy = {
     position: relative;
     display: grid;
     align-content: center;
-    padding: 56px var(--page-margin) 96px;
+    /* Mobile: tight top so the H1 stays near the fold; bottom clears the light switch (20 + 44px) */
+    padding: 32px var(--page-margin) 80px;
     border-bottom: 1px solid var(--rule);
-    /* Ribbed aluminium, day: 6px pitch, a light edge and a shadow per rib (no image). */
+    /* Ribbed aluminium, day: 6px pitch, a light edge and a shadow per rib (no image),
+       under a soft overhead light that falls off toward the edges and the floor. */
     background:
+      radial-gradient(90% 70% at 50% 0%, rgb(255 255 255 / 0.45), transparent 70%),
+      radial-gradient(140% 120% at 50% 40%, transparent 55%, rgb(0 0 0 / 0.07)),
+      linear-gradient(to bottom, transparent 75%, rgb(0 0 0 / 0.04)),
       repeating-linear-gradient(
         90deg,
         #fbfbfb 0 1px,
@@ -208,6 +255,21 @@ const copy = {
         #dcdcdc 5px 6px
       ),
       #eeeeee;
+  }
+
+  /* Lights off: the wall loses the glow it was catching */
+  .hero-wall::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgb(0 0 0 / 0.06);
+    opacity: 0;
+    transition: opacity 400ms var(--ease-sign);
+    pointer-events: none;
+  }
+
+  .hero-wall[data-lights='off']::before {
+    opacity: 1;
   }
 
   @media (min-width: 48rem) {
@@ -236,6 +298,25 @@ const copy = {
     will-change: opacity;
   }
 
+  /* The halo layer is positioned, so the sign must be too, or the light paints over it */
+  .hero-stage .hero-sign {
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-shadow {
+    fill: #000;
+    opacity: 0.1;
+  }
+
+  .hero-return-ink {
+    fill: #2b2b2b;
+  }
+
+  .hero-return-lit {
+    fill: var(--color-lit-deep);
+  }
+
   .hero-outline-faint path {
     stroke: var(--color-ink);
     stroke-opacity: 0;
@@ -252,22 +333,32 @@ const copy = {
     opacity: 0;
   }
 
+  /* Black faces with a thin trim cap catching the daylight */
   .hero-face-ink {
     fill: var(--color-ink);
+    stroke: #4a4a4a;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
   }
 
   /* Unlit acrylic: the amber faces with the power off */
   .hero-face-unlit {
     fill: #e8d5b5;
+    stroke: #c9a978;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
   }
 
   .hero-face-lit {
-    fill: var(--color-lit);
+    fill: url(#hero-lit-face);
+    stroke: var(--color-lit-deep);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
     transition: opacity 400ms var(--ease-sign);
   }
 
   .hero-halo {
-    opacity: 0.55;
+    opacity: 0.8;
     transition: opacity 400ms var(--ease-sign);
     animation: hero-breathe 8s ease-in-out infinite;
   }
@@ -295,7 +386,7 @@ const copy = {
 
   @keyframes hero-breathe {
     50% {
-      opacity: 0.5;
+      opacity: 0.7;
     }
   }
 

@@ -164,7 +164,7 @@ const c = fr
     <div class="frame">
       <SectionHead number="04" title={c.signs} id="signs-title" />
       <div class="mt-10">
-        <SignTypeList lang={lang} />
+        <SignTypeList lang={lang} ruled={false} />
       </div>
     </div>
   </section>
@@ -195,7 +195,8 @@ const c = fr
 
   .anatomy-pin[data-scrub] > :global(figure) {
     position: sticky;
-    top: 24px;
+    /* Under the sticky header; anatomy.ts measures it */
+    top: var(--pin-top, 96px);
   }
 </style>
 

@@ -25,12 +25,9 @@ const c = fr
       lead: 'Le plus rapide : un appel. Pour une soumission, le formulaire nous donne tout ce qu’il faut.',
       phone: 'Téléphone',
       email: 'Courriel',
-      address: 'Atelier',
       hours: 'Heures',
       whatsapp: 'Texto ou WhatsApp',
       social: 'Instagram',
-      map: 'Carte',
-      mapGap: 'image de carte vers Google Maps, une fois l’adresse confirmée',
       form: 'Un message',
       formLead:
         'Pour une question générale. Pour un prix, utilisez plutôt la demande de soumission.',
@@ -48,12 +45,9 @@ const c = fr
       lead: 'The fastest way is a call. For a quote, the form gives us everything we need.',
       phone: 'Phone',
       email: 'Email',
-      address: 'Shop',
       hours: 'Hours',
       whatsapp: 'Text or WhatsApp',
       social: 'Instagram',
-      map: 'Map',
-      mapGap: 'map image linking to Google Maps, once the address is confirmed',
       form: 'Send a message',
       formLead: 'For a general question. For a price, use the quote request instead.',
       name: 'Name',
@@ -77,7 +71,7 @@ const gap = fr ? 'à confirmer' : 'to confirm';
   <section class="section pt-12">
     <div class="frame grid-12 gap-y-16">
       <div class="col-span-12 lg:col-span-6">
-        <dl class="spec-sheet">
+        <dl class="spec-sheet border-t-0">
           <dt class="label muted">{c.phone}</dt>
           <dd>
             <a href={`tel:${site.phone.tel}`} class="h3" data-track="phone_click">
@@ -96,8 +90,6 @@ const gap = fr ? 'à confirmer' : 'to confirm';
           <dd>
             <Todo lang={lang} what={gap} />
           </dd>
-          <dt class="label muted">{c.address}</dt>
-          <dd>{site.address ?? <Todo lang={lang} what={gap} />}</dd>
           <dt class="label muted">{c.hours}</dt>
           <dd>{site.hours ?? <Todo lang={lang} what={gap} />}</dd>
           <dt class="label muted">{c.social}</dt>
@@ -107,12 +99,6 @@ const gap = fr ? 'à confirmer' : 'to confirm';
             </a>
           </dd>
         </dl>
-        <div class="mt-10">
-          <p class="label muted">{c.map}</p>
-          <div class="mt-3">
-            <Todo lang={lang} what={c.mapGap} block />
-          </div>
-        </div>
         <a href={pathFor('quote', lang)} class="btn btn-primary mt-10">
           {u.getQuote}
         </a>

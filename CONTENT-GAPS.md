@@ -4,9 +4,8 @@ Everything the site needs from Medialux that we don't have yet. Each gap shows u
 
 ## Business facts
 
-- [ ] Exact street address and opening hours (contact page, footer, JSON-LD)
+- [ ] Opening hours (contact page, JSON-LD). No street address: Medialux doesn't publish one
 - [ ] Public email address
-- [ ] Map image for the contact page (once the address is confirmed)
 - [ ] Service area (Quebec only; which cities and regions exactly?)
 - [ ] Founding year (to write "depuis 19XX" instead of "over 25 years")
 - [ ] In-house equipment and capacity (CNC router, letter bender, paint booth, install truck or lift)
@@ -38,8 +37,7 @@ Everything the site needs from Medialux that we don't have yet. Each gap shows u
 
 ## Pricing and process
 
-- [ ] Real duration ranges for each process step (visit, design, fabrication, install)
-- [ ] Price ranges per sign type, only if Medialux approves publishing them
+- [ ] Real duration ranges for each process step (visit, design, fabrication, install). Placeholder ranges are on the site now: 1 week, 2–6 weeks, 2–3 weeks, 1 day
 - [ ] Warranty terms
 
 ## Per project (shown as "À confirmer" on the site)
@@ -55,7 +53,7 @@ For Le Cro Magnon, LSDE and the Medialux LED neon:
 ## Answers only Medialux can give
 
 - [ ] FAQ: permits (needed? who files them? timelines by city), build and install time, warranty, repairs of existing signs
-- [ ] Typical LED lifespan and energy use to quote on sign type pages
+- [ ] Check the typical lifespan and energy figures on sign type pages (industry ranges for now, in src/data/signTypes.ts)
 - [ ] Reply time to quote requests ("within one business day"?)
 - [ ] Budget ranges in the quote form: keep, change or remove
 - [ ] Shop page: which fabrication steps happen in-house, and with which machines
