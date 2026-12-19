@@ -16,6 +16,8 @@ export const signTypeIds = [
   'neon',
   'light-boxes',
   'pylons',
+  'blade',
+  'interior',
 ] as const;
 
 export const illuminations = [
@@ -25,6 +27,7 @@ export const illuminations = [
   'non-lit',
   'neon',
   'led-neon',
+  'internal',
 ] as const;
 
 const projects = defineCollection({
@@ -36,11 +39,13 @@ const projects = defineCollection({
         client: z.string(),
         /** null = not confirmed yet, shown as "à confirmer" */
         city: z.string().nullable(),
+        /** Optional finer place for the spec sheet, e.g. "Downtown Montréal" */
+        area: L.nullable().default(null),
         province: z.literal('QC'),
         signTypes: z.array(z.enum(signTypeIds)).min(1),
         illumination: z.enum(illuminations).nullable(),
         materials: z.array(L).default([]),
-        size: z.string().nullable().default(null),
+        size: L.nullable().default(null),
         year: z.number().int().min(1995).max(2100).nullable(),
         featured: z.boolean().default(false),
         order: z.number().default(99),
@@ -52,6 +57,8 @@ const projects = defineCollection({
               kind: z.enum(['day', 'night', 'fab', 'install', 'detail']),
               alt: L,
               src: image().optional(),
+              /** CSS object-position kept in view when a frame crops the photo, e.g. "30% 50%" */
+              focus: z.string().optional(),
             }),
           )
           .min(1),

@@ -1,6 +1,6 @@
 /**
  * JSON-LD (plan 9.3). Only confirmed facts. No address or geo: Medialux doesn't publish one.
- * No hours until Medialux gives them (see CONTENT-GAPS.md).
+ * No opening hours and no street address: Medialux doesn't publish them.
  */
 import { site } from '../data/site';
 import { pathFor, type Lang } from '../i18n/routes';

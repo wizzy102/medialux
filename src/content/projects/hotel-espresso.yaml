@@ -1,0 +1,40 @@
+# Source: Medialux (photos and facts sent on 2026-12-18).
+title: Hôtel Espresso
+client: Hôtel Espresso
+city: Montréal
+area:
+  fr: Centre-ville de Montréal
+  en: Downtown Montréal
+province: QC
+signTypes: [channel-letters]
+illumination: front-lit
+materials:
+  - fr: Aluminium et acrylique
+    en: Aluminum & acrylic
+size:
+  fr: Environ 45 à 50 pi de haut
+  en: Approx. 45–50 ft tall
+year: 2022
+featured: true
+order: 1
+summary:
+  fr: Des lettres lumineuses posées à la verticale sur la façade d’un hôtel du centre-ville de Montréal, éclairées par l’avant aux DEL.
+  en: Vertical channel letters on the façade of a downtown Montréal hotel, front-lit with LEDs.
+story:
+  fr:
+    - Pour l’Hôtel Espresso, au centre-ville de Montréal, Medialux a fabriqué et installé une enseigne en lettres lumineuses posées à la verticale, sur toute la hauteur de la façade. Les lettres sont éclairées par l’avant aux DEL et se lisent de loin, de jour comme de nuit.
+  en:
+    - For Hôtel Espresso in downtown Montréal, Medialux built and installed a vertical channel-letter sign that runs up the full height of the façade. The letters are front-lit with LEDs and read from a distance, day and night.
+photos:
+  - kind: night
+    src: ../../assets/projects/hotel-espresso/night.webp
+    alt:
+      fr: Lettres lumineuses verticales de l’Hôtel Espresso allumées de nuit, avec l’équipe de Medialux sur une nacelle
+      en: Hôtel Espresso vertical channel letters lit at night, with the Medialux crew on a boom lift
+  - kind: day
+    src: ../../assets/projects/hotel-espresso/day.webp
+    alt:
+      fr: Enseigne verticale de l’Hôtel Espresso de jour, pendant l’installation avec une nacelle
+      en: Hôtel Espresso vertical sign in daylight, during installation from a boom lift
+status: published
+clientPermission: true

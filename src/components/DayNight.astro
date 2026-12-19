@@ -14,18 +14,19 @@ interface Props {
   lang: Lang;
   day: { alt: string; src?: ImageMetadata | undefined };
   night: { alt: string; src?: ImageMetadata | undefined };
-  ratio?: '16/9' | '3/2' | '21/9';
+  ratio?: '16/9' | '3/2' | '21/9' | 'auto';
+  sizes?: string;
   priority?: boolean;
 }
 
-const { lang, day, night, ratio = '16/9', priority = false } = Astro.props;
+const { lang, day, night, ratio = '16/9', sizes, priority = false } = Astro.props;
 const u = t(lang).dayNight;
 ---
 
 <figure class="day-night" data-day-night data-state="night">
   <div class="day-night-stage">
     <div class="day-night-layer" data-layer="day">
-      <Photo lang={lang} alt={day.alt} src={day.src} ratio={ratio} caption={u.day} />
+      <Photo lang={lang} alt={day.alt} src={day.src} ratio={ratio} sizes={sizes} caption={u.day} />
     </div>
     <div class="day-night-layer" data-layer="night">
       <Photo
@@ -33,14 +34,14 @@ const u = t(lang).dayNight;
         alt={night.alt}
         src={night.src}
         ratio={ratio}
+        sizes={sizes}
         caption={u.night}
         tone="night"
         priority={priority}
       />
     </div>
   </div>
-  <figcaption class="mt-4 flex items-center justify-between gap-4">
-    <span class="label muted">{u.label}</span>
+  <figcaption class="mt-4 flex justify-end">
     <span class="day-night-toggle" role="group" aria-label={u.label}>
       <button type="button" aria-pressed="false" data-set="day">
         {u.day}

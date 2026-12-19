@@ -9,6 +9,14 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'ignore',
   devToolbar: { enabled: false },
+  // The Shop page became the About page (2026-12-18)
+  redirects: {
+    '/atelier': '/a-propos/',
+    '/en/shop': '/en/about/',
+    // The Beyond signs page was removed (2026-12-18)
+    '/au-dela-de-l-enseigne': '/',
+    '/en/beyond-signs': '/en/',
+  },
   i18n: {
     locales: ['fr', 'en'],
     defaultLocale: 'fr',

@@ -1,0 +1,282 @@
+---
+/**
+ * About / À propos (replaces the Shop page): the owner and his team, told through three real
+ * photos, then the key figures and the clients who trusted them.
+ * DRAFT(fr). The owner's name is still to come (CONTENT-GAPS.md); the text says "le propriétaire".
+ */
+import Base from '../layouts/Base.astro';
+import CtaBlock from '../components/CtaBlock.astro';
+import PageIntro from '../components/PageIntro.astro';
+import Photo from '../components/ui/Photo.astro';
+import SectionHead from '../components/ui/SectionHead.astro';
+import ownerSign from '../assets/projects/al-amine/pizza.jpg';
+import ownerWorking from '../assets/about/owner-working.jpg';
+import teamWorking from '../assets/about/team-working.webp';
+import { getProjects, projectUrl, signTypeNames } from '../lib/projects';
+import { breadcrumbSchema } from '../lib/schema';
+import { pathFor, type Lang } from '../i18n/routes';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const fr = lang === 'fr';
+const projects = await getProjects();
+const alAmine = projects.find((p) => p.id === 'al-amine');
+
+const c = fr
+  ? {
+      title: 'À propos',
+      description:
+        'Medialux, atelier d’enseignes de Montréal : un propriétaire présent sur chaque projet et une équipe qui dessine, fabrique et installe depuis plus de 25 ans.',
+      lead: 'Medialux, c’est un atelier d’enseignes montréalais mené par son propriétaire. Depuis plus de 25 ans, la même équipe dessine, fabrique et installe les enseignes de ses clients.',
+      owner: 'Le propriétaire',
+      ownerTitle: 'Sur chaque projet, du dessin à l’allumage',
+      ownerText: [
+        'Le propriétaire de Medialux ne dirige pas l’atelier de loin. Il rencontre les clients, dessine les enseignes avec eux et suit chaque pièce jusqu’à la pose.',
+        'Sur la photo, il tient l’enseigne en forme de pointe de pizza de la Boulangerie Al-Amine, tout juste terminée à l’atelier.',
+      ],
+      ownerLink: 'Voir le projet Al-Amine',
+      ownerAlt:
+        'Le propriétaire de Medialux, souriant, tient l’enseigne en forme de pointe de pizza de la Boulangerie Al-Amine dans l’atelier',
+      field: 'Sur le terrain',
+      fieldTitle: 'Les mains dans le projet',
+      fieldText: [
+        'On le trouve aussi sur l’escabeau. Ici, il pose une murale en vinyle dans un restaurant : chez Medialux, la décoration intérieure fait partie du même travail que l’enseigne de façade.',
+        'C’est cette présence sur place qui permet de tenir les détails : les mesures, les couleurs, la finition.',
+      ],
+      fieldAlt:
+        'Le propriétaire de Medialux, sur un escabeau, pose une murale en vinyle d’affiches de cinéma dans un restaurant',
+      team: 'L’équipe',
+      teamTitle: 'Une équipe qui installe en toute saison',
+      teamText: [
+        'Une façade d’hôtel de 50 pi au centre-ville, un pylône de centre commercial à Laval, une vitrine du Vieux-Montréal : l’équipe monte en nacelle, harnachée, été comme hiver.',
+        'Ce sont les mêmes personnes qui fabriquent l’enseigne et qui la posent. Rien ne se perd entre l’atelier et la façade.',
+      ],
+      teamAlt:
+        'Le propriétaire de Medialux et un membre de l’équipe, en harnais, dans une nacelle au centre-ville de Montréal en hiver',
+      figures: 'En bref',
+      stats: [
+        ['25+', 'ans à dessiner, fabriquer et installer des enseignes'],
+        ['1', 'seule équipe, du premier croquis à l’allumage'],
+        ['Grand Montréal', 'Montréal, Laval, l’Ouest-de-l’Île et au-delà'],
+      ],
+      clients: 'Ils nous ont fait confiance',
+      allWork: 'Toutes nos réalisations',
+    }
+  : {
+      title: 'About',
+      description:
+        'Medialux, a Montreal sign shop: an owner on every project and a team that has designed, built and installed signs for 25+ years.',
+      lead: 'Medialux is a Montreal sign shop run by its owner. For more than 25 years, the same team has designed, built and installed its clients’ signs.',
+      owner: 'The owner',
+      ownerTitle: 'On every project, from drawing to switch-on',
+      ownerText: [
+        'Medialux’s owner doesn’t run the shop from a distance. He meets clients, draws the signs with them and follows every piece through to installation.',
+        'In the photo, he’s holding Boulangerie Al-Amine’s pizza-slice sign, just finished in the shop.',
+      ],
+      ownerLink: 'See the Al-Amine project',
+      ownerAlt:
+        'Medialux’s owner, smiling, holding Boulangerie Al-Amine’s pizza-slice sign in the shop',
+      field: 'On site',
+      fieldTitle: 'Hands on',
+      fieldText: [
+        'You’ll find him on the ladder too. Here he’s putting up a vinyl wall mural in a restaurant: at Medialux, interior décor is part of the same job as the sign outside.',
+        'Being there in person is what keeps the details right: the measurements, the colours, the finish.',
+      ],
+      fieldAlt:
+        'Medialux’s owner on a ladder, putting up a vinyl mural of movie posters in a restaurant',
+      team: 'The team',
+      teamTitle: 'A crew that installs in every season',
+      teamText: [
+        'A 50 ft hotel façade downtown, a plaza pylon in Laval, a storefront in Old Montréal: the crew goes up in the boom lift, harnessed, summer and winter.',
+        'The people who build the sign are the people who install it. Nothing gets lost between the shop and the façade.',
+      ],
+      teamAlt:
+        'Medialux’s owner and a crew member in harnesses on a boom lift in downtown Montréal in winter',
+      figures: 'At a glance',
+      stats: [
+        ['25+', 'years designing, building and installing signs'],
+        ['1', 'team, from the first sketch to the switch-on'],
+        ['Greater Montréal', 'Montréal, Laval, the West Island and beyond'],
+      ],
+      clients: 'Clients who trusted us',
+      allWork: 'All our work',
+    };
+
+const story = [
+  {
+    id: 'owner',
+    label: c.owner,
+    title: c.ownerTitle,
+    text: c.ownerText,
+    src: ownerSign,
+    alt: c.ownerAlt,
+  },
+  {
+    id: 'field',
+    label: c.field,
+    title: c.fieldTitle,
+    text: c.fieldText,
+    src: ownerWorking,
+    alt: c.fieldAlt,
+  },
+  {
+    id: 'team',
+    label: c.team,
+    title: c.teamTitle,
+    text: c.teamText,
+    src: teamWorking,
+    alt: c.teamAlt,
+  },
+];
+---
+
+<Base
+  title={c.title}
+  description={c.description}
+  schema={[
+    breadcrumbSchema([
+      { name: 'Medialux', path: pathFor('home', lang) },
+      { name: c.title, path: pathFor('about', lang) },
+    ]),
+  ]}
+>
+  <PageIntro
+    lang={lang}
+    title={c.title}
+    lead={c.lead}
+    crumbs={[{ label: 'Medialux', href: pathFor('home', lang) }, { label: c.title }]}
+  />
+
+  <!-- The story: photo and text side by side, alternating sides on desktop -->
+  {story.map((s, i) => (
+    <section class="section" aria-labelledby={`about-${s.id}`}>
+      <div class="frame grid-12 items-center gap-y-8">
+        <div class:list={['col-span-12 md:col-span-6', i % 2 ? 'md:order-2 md:col-start-7' : '']}>
+          <Photo
+            lang={lang}
+            alt={s.alt}
+            src={s.src}
+            ratio="auto"
+            sizes="(min-width: 48rem) 48vw, 100vw"
+            priority={i === 0}
+          />
+        </div>
+        <div
+          class:list={[
+            'col-span-12 md:col-span-5',
+            i % 2 ? 'md:order-1 md:col-start-1' : 'md:col-start-8',
+          ]}
+        >
+          <p class="label muted">
+            {String(i + 1).padStart(2, '0')} · {s.label}
+          </p>
+          <h2 id={`about-${s.id}`} class="h2 mt-4">
+            {s.title}
+          </h2>
+          {s.text.map((p) => (
+            <p class="mt-5 max-w-[46ch]">{p}</p>
+          ))}
+          {s.id === 'owner' && alAmine && (
+            <a href={projectUrl(alAmine.id, lang)} class="link mt-6 inline-block">
+              {c.ownerLink}{' '}
+              <span class="arrow" aria-hidden="true">
+                →
+              </span>
+            </a>
+          )}
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <!-- Key figures -->
+  <section class="section surface-fog" aria-labelledby="about-figures">
+    <div class="frame">
+      <SectionHead number="04" title={c.figures} id="about-figures" />
+      <dl class="grid-12 mt-10 gap-y-10">
+        {c.stats.map(([value, text]) => (
+          <div class="col-span-12 md:col-span-4">
+            <dt class="display-l about-stat">{value}</dt>
+            <dd class="mt-3 max-w-[28ch]">{text}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- Clients: every published project, linked -->
+  <section class="section" aria-labelledby="about-clients">
+    <div class="frame">
+      <SectionHead number="05" title={c.clients} id="about-clients" />
+      <ul class="mt-10 about-clients">
+        {projects.map((p) => (
+          <li>
+            <a href={projectUrl(p.id, lang)} class="row-link about-client">
+              <span class="h3">{p.data.client}</span>
+              <span class="label muted">
+                {signTypeNames(p.data.signTypes, lang)}
+                {p.data.city && ` — ${p.data.city}`}
+                {p.data.year && `, ${p.data.year}`}
+              </span>
+              <span class="arrow" aria-hidden="true">
+                →
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a href={pathFor('work', lang)} class="link mt-10 inline-block">
+        {c.allWork}{' '}
+        <span class="arrow" aria-hidden="true">
+          →
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <CtaBlock lang={lang} />
+</Base>
+
+<style>
+  .about-stat {
+    overflow-wrap: anywhere;
+  }
+
+  .about-client {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 4px 24px;
+    padding-block: 20px;
+    border-bottom: 1px solid var(--rule);
+    text-decoration: none;
+  }
+
+  .about-clients li:first-child .about-client {
+    border-top: 0;
+  }
+
+  .about-client .arrow {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .about-client:hover .h3 {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.15em;
+  }
+
+  @media (min-width: 48rem) {
+    .about-client {
+      grid-template-columns: 1fr 1fr auto;
+    }
+
+    .about-client .arrow {
+      grid-column: 3;
+    }
+  }
+</style>

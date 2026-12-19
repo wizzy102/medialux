@@ -32,7 +32,14 @@ const onRequest = lang === 'fr' ? 'Sur soumission' : 'By quote';
           {!s.page && <span class="label muted mt-2 block">{onRequest}</span>}
         </span>
         <span class="sign-thumb" aria-hidden="true">
-          <Photo lang={lang} alt={s.photoCaption[lang]} ratio="4/3" tone="night" />
+          <Photo
+            lang={lang}
+            alt={s.photoCaption[lang]}
+            src={s.photo}
+            ratio="4/3"
+            sizes="100vw"
+            tone="night"
+          />
         </span>
         <span class="arrow sign-arrow" aria-hidden="true">
           →

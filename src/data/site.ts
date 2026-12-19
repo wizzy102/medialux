@@ -6,13 +6,12 @@ export const site = {
   name: 'Medialux',
   legalName: 'Medialux Inc.',
   phone: { display: '514 917 4723', tel: '+15149174723' }, // confirmed (Instagram bio)
-  email: null as string | null,
-  hours: null as string | null,
+  email: 'info@medialux.ca',
   instagram: { handle: '@medialux_inc', url: 'https://www.instagram.com/medialux_inc/' },
   facebook: { url: 'https://www.facebook.com/medialux.ca' }, // confirmed by Medialux
   /** Shown as "plus de 25 ans" until the founding year is confirmed. */
   foundedYear: null as number | null,
   region: { fr: 'Grand Montréal', en: 'Greater Montreal' },
-  /** Presentation build: lists draft projects and fills empty photo frames with placeholders. */
+  /** Presentation build: lists draft projects and shows the quote form's thank-you state without sending. */
   demo: import.meta.env.PUBLIC_DEMO !== 'false',
 };

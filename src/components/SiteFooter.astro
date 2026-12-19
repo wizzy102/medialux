@@ -1,7 +1,7 @@
 ---
 import Logo from './logo/Logo.astro';
 import { site } from '../data/site';
-import { signTypes } from '../data/signTypes';
+import { hasPage, signTypes } from '../data/signTypes';
 import { pathFor, type Lang } from '../i18n/routes';
 import { t } from '../i18n/ui';
 
@@ -28,13 +28,11 @@ const year = new Date().getFullYear();
       >
         <p class="label muted">{u.footer.signs}</p>
         <ul class="footer-list mt-4 space-y-1">
-          {signTypes
-            .filter((s) => s.page)
-            .map((s) => (
-              <li>
-                <a href={pathFor(s.route, lang)}>{s.name[lang]}</a>
-              </li>
-            ))}
+          {signTypes.filter(hasPage).map((s) => (
+            <li>
+              <a href={pathFor(s.route, lang)}>{s.name[lang]}</a>
+            </li>
+          ))}
         </ul>
       </nav>
 
@@ -45,10 +43,7 @@ const year = new Date().getFullYear();
             <a href={pathFor('work', lang)}>{u.nav.work}</a>
           </li>
           <li>
-            <a href={pathFor('shop', lang)}>{u.nav.shop}</a>
-          </li>
-          <li>
-            <a href={pathFor('beyondSigns', lang)}>{u.footer.beyond}</a>
+            <a href={pathFor('about', lang)}>{u.nav.about}</a>
           </li>
           <li>
             <a href={pathFor('bill96', lang)}>{u.footer.bill96}</a>
@@ -97,7 +92,9 @@ const year = new Date().getFullYear();
           {u.footer.privacy}
         </a>
         <span aria-hidden="true"> · </span>
-        {u.footer.tagline}
+        <a href={pathFor('terms', lang)} class="no-underline hover:underline">
+          {u.footer.terms}
+        </a>
       </p>
     </div>
   </div>

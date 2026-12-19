@@ -5,20 +5,31 @@
  * `lifespan` rows are typical industry figures (LED ratings, materials, energy at about
  * 0,11 $/kWh, the Hydro-Québec small-business rate), not Medialux guarantees.
  */
+import type { ImageMetadata } from 'astro';
 import type { DiagramKind } from '../components/OptionDiagram.astro';
+import alAmine from '../assets/projects/al-amine/pizza.jpg';
+import centreDib from '../assets/projects/centre-dib/pylon.jpg';
+import crustys from '../assets/projects/crustys/logo.jpg';
+import espressoNight from '../assets/projects/hotel-espresso/night.webp';
+import julietteChocolat from '../assets/projects/juliette-chocolat/fascia.webp';
+import loftClubBeaute from '../assets/projects/loft-club-beaute/blade.webp';
 import type { RouteKey } from '../i18n/routes';
 
 type L = { fr: string; en: string };
 type LL = { fr: string[]; en: string[] };
 
 export type SignTypeId =
-  'channel-letters' | 'led-logo' | 'fascia' | 'neon' | 'light-boxes' | 'pylons';
+  | 'channel-letters'
+  | 'led-logo'
+  | 'fascia'
+  | 'neon'
+  | 'light-boxes'
+  | 'pylons'
+  | 'blade'
+  | 'interior';
 
-export interface SignType {
+interface SignTypeBase {
   id: SignTypeId;
-  route: RouteKey;
-  /** Own page only when the plan's rule allows (main sign types). */
-  page: boolean;
   slug: L;
   name: L;
   short: L;
@@ -31,9 +42,19 @@ export interface SignType {
   priceFactors?: LL;
   faq?: { q: L; a: L }[];
   photoCaption: L;
+  /** A real project photo for the page and the list; the caption becomes its alt text */
+  photo?: ImageMetadata;
+  /** Kept in the data but left off the site (no page, not in any list or form) */
+  hidden?: boolean;
 }
 
-export const signTypes: SignType[] = [
+/** Own page (and route) only for the main sign types; the others link to the quote form. */
+export type SignType = SignTypeBase &
+  ({ page: true; route: RouteKey } | { page: false; route?: never });
+export type PagedSignType = Extract<SignType, { page: true }>;
+export const hasPage = (s: SignType): s is PagedSignType => s.page;
+
+const allSignTypes: SignType[] = [
   {
     id: 'channel-letters',
     route: 'channelLetters',
@@ -183,9 +204,10 @@ export const signTypes: SignType[] = [
       },
     ],
     photoCaption: {
-      fr: 'Lettres lumineuses installées, de nuit',
-      en: 'Installed channel letters, at night',
+      fr: 'Lettres lumineuses verticales de l’Hôtel Espresso, allumées de nuit',
+      en: 'Hôtel Espresso vertical channel letters, lit at night',
     },
+    photo: espressoNight,
   },
   {
     id: 'led-logo',
@@ -297,9 +319,10 @@ export const signTypes: SignType[] = [
       },
     ],
     photoCaption: {
-      fr: 'Logo lumineux en relief, à l’intérieur',
-      en: 'Lit dimensional logo, indoors',
+      fr: 'Enseigne lumineuse en forme de pointe de pizza de la Boulangerie Al-Amine',
+      en: 'Boulangerie Al-Amine’s pizza-slice LED sign',
     },
+    photo: alAmine,
   },
   {
     id: 'fascia',
@@ -411,14 +434,17 @@ export const signTypes: SignType[] = [
       },
     ],
     photoCaption: {
-      fr: 'Enseigne de façade au-dessus d’une vitrine',
-      en: 'Fascia sign above a storefront',
+      fr: 'Enseigne de façade de Juliette & Chocolat, au-dessus de la vitrine',
+      en: 'Juliette & Chocolat fascia sign, above the storefront',
     },
+    photo: julietteChocolat,
   },
   {
     id: 'neon',
     route: 'neon',
     page: true,
+    // Hidden until there is a photo of a client's neon sign (owner request, 2026-12-18)
+    hidden: true,
     slug: { fr: 'neon', en: 'neon-signs' },
     name: { fr: 'Néons', en: 'Neon signs' },
     short: {
@@ -650,7 +676,11 @@ export const signTypes: SignType[] = [
         },
       },
     ],
-    photoCaption: { fr: 'Caisson lumineux', en: 'Light box' },
+    photoCaption: {
+      fr: 'Enseigne du Loft Club Beauté, dans le Vieux-Montréal',
+      en: 'Loft Club Beauté sign, in Old Montréal',
+    },
+    photo: loftClubBeaute,
   },
   {
     id: 'pylons',
@@ -784,11 +814,285 @@ export const signTypes: SignType[] = [
         },
       },
     ],
-    photoCaption: { fr: 'Pylône', en: 'Pylon' },
+    photoCaption: {
+      fr: 'Pylône multilocataires du Centre DIB, à Laval',
+      en: 'Centre DIB multi-tenant pylon, in Laval',
+    },
+    photo: centreDib,
+  },
+  {
+    id: 'blade',
+    route: 'blade',
+    page: true,
+    slug: { fr: 'enseignes-en-drapeau', en: 'blade-signs' },
+    name: { fr: 'Enseignes en drapeau', en: 'Blade signs' },
+    short: {
+      fr: 'Un panneau en saillie, perpendiculaire à la façade, vu des deux côtés du trottoir.',
+      en: 'A projecting panel set at right angles to the façade, seen from both directions along the sidewalk.',
+    },
+    intro: {
+      fr: 'L’enseigne en drapeau est fixée perpendiculairement au mur, souvent suspendue à une potence. Les passants la voient en marchant des deux côtés de la rue : un classique des rues commerçantes et des quartiers historiques.',
+      en: 'A blade sign is mounted at right angles to the wall, often hanging from a bracket. People see it as they walk along the street from either direction: a classic on shopping streets and in historic districts.',
+    },
+    variants: [
+      {
+        name: { fr: 'Panneau suspendu', en: 'Hanging panel' },
+        diagram: 'blade-hanging',
+        text: {
+          fr: 'Un panneau en aluminium découpé, imprimé ou lettré en vinyle, suspendu à une potence. Sans électricité : simple à poser et à entretenir.',
+          en: 'A cut aluminum panel, printed or lettered in vinyl, hanging from a bracket. No power needed: simple to install and maintain.',
+        },
+      },
+      {
+        name: { fr: 'Caisson lumineux en drapeau', en: 'Lit projecting box' },
+        diagram: 'box-double',
+        text: {
+          fr: 'Un caisson double face éclairé aux DEL, fixé sur une potence : visible des deux côtés, de jour comme de nuit.',
+          en: 'A double-sided LED light box on a bracket: seen from both directions, day and night.',
+        },
+      },
+    ],
+    choose: {
+      pros: {
+        fr: [
+          'Vue par les piétons des deux côtés de la rue.',
+          'Idéale pour les vitrines étroites et les quartiers historiques.',
+          'La version non lumineuse coûte peu et ne demande aucun branchement.',
+        ],
+        en: [
+          'Seen by people walking from both directions.',
+          'Ideal for narrow storefronts and historic districts.',
+          'The non-lit version costs little and needs no wiring.',
+        ],
+      },
+      cons: {
+        fr: [
+          'Demande presque toujours un permis, puisqu’elle surplombe le trottoir.',
+          'La ville fixe une hauteur libre minimale et une saillie maximale.',
+        ],
+        en: [
+          'Almost always needs a permit, since it hangs over the sidewalk.',
+          'The city sets a minimum clearance and a maximum projection.',
+        ],
+      },
+    },
+    lifespan: [
+      {
+        label: { fr: 'Panneau en aluminium', en: 'Aluminum panel' },
+        value: { fr: '15 à 20 ans et plus', en: '15 to 20+ years' },
+      },
+      {
+        label: { fr: 'Vinyle imprimé ou découpé', en: 'Printed or cut vinyl' },
+        value: {
+          fr: 'Vinyle coulé : 7 à 10 ans à l’extérieur',
+          en: 'Cast vinyl: 7 to 10 years outdoors',
+        },
+      },
+      {
+        label: { fr: 'Potence', en: 'Bracket' },
+        value: {
+          fr: 'Acier galvanisé ou peint : 20 ans et plus',
+          en: 'Galvanized or painted steel: 20+ years',
+        },
+      },
+      {
+        label: { fr: 'Consommation', en: 'Energy use' },
+        value: {
+          fr: 'Panneau suspendu : aucune. Caisson double face de 60 × 75 cm : environ 45 à 90 W, soit 20 à 45 $ par année allumé 12 h par jour',
+          en: 'Hanging panel: none. A 60 × 75 cm (2 × 2.5 ft) double-sided box: about 45 to 90 W, $20 to $45 a year lit 12 hours a day',
+        },
+      },
+    ],
+    priceFactors: {
+      fr: [
+        'Les dimensions et la forme du panneau',
+        'Lumineuse ou non',
+        'Le fini : imprimé, lettrage en vinyle ou découpé',
+        'La potence : standard ou sur mesure',
+        'Le type de mur et la hauteur de pose',
+        'Le permis',
+      ],
+      en: [
+        'Size and shape of the panel',
+        'Lit or not',
+        'Finish: printed, vinyl lettering or routed',
+        'The bracket: standard or custom',
+        'The wall and the mounting height',
+        'The permit',
+      ],
+    },
+    faq: [
+      {
+        q: {
+          fr: 'Faut-il un permis pour une enseigne en drapeau?',
+          en: 'Does a blade sign need a permit?',
+        },
+        a: {
+          fr: 'Presque toujours, puisqu’elle surplombe le trottoir. La ville fixe une hauteur libre minimale sous l’enseigne et une saillie maximale; dans un secteur patrimonial comme le Vieux-Montréal, son apparence peut aussi être révisée. Nous préparons les dessins à soumettre.',
+          en: 'Almost always, since it hangs over the sidewalk. The city sets a minimum clearance under the sign and a maximum projection; in a heritage district like Old Montréal, its look may also be reviewed. We prepare the drawings to submit.',
+        },
+      },
+      {
+        q: {
+          fr: 'Peut-on éclairer un panneau suspendu?',
+          en: 'Can a hanging panel be lit?',
+        },
+        a: {
+          fr: 'Oui, sans le changer en caisson : un petit projecteur DEL fixé sur la potence éclaire les deux faces.',
+          en: 'Yes, without turning it into a light box: a small LED projector on the bracket lights both faces.',
+        },
+      },
+    ],
+    photoCaption: {
+      fr: 'Enseigne en drapeau du Loft Club Beauté, dans le Vieux-Montréal',
+      en: 'Loft Club Beauté blade sign, in Old Montréal',
+    },
+    photo: loftClubBeaute,
+  },
+  {
+    id: 'interior',
+    route: 'interior',
+    page: true,
+    slug: { fr: 'signalisation-interieure', en: 'interior-signage' },
+    name: { fr: 'Signalisation intérieure', en: 'Interior signage' },
+    short: {
+      fr: 'Logos en relief, lettrage et décor pour l’accueil, la salle ou les bureaux.',
+      en: 'Dimensional logos, lettering and décor for the reception, dining room or offices.',
+    },
+    intro: {
+      fr: 'À l’intérieur, l’enseigne fait partie du décor : un logo en relief derrière le comptoir, du lettrage sur un mur, une signalétique qui guide les clients. Sans contraintes de météo, on peut jouer davantage sur les matériaux et les couleurs.',
+      en: 'Indoors, the sign is part of the décor: a dimensional logo behind the counter, lettering on a wall, wayfinding that guides customers. Without the weather to contend with, there is more room to play with materials and colour.',
+    },
+    variants: [
+      {
+        name: { fr: 'Logo et lettres en relief', en: 'Dimensional logo and letters' },
+        diagram: 'logo-indoor',
+        text: {
+          fr: 'Découpés dans l’acrylique, l’aluminium ou le PVC et posés sur le mur, à plat ou sur entretoises, derrière le comptoir ou à l’accueil.',
+          en: 'Cut from acrylic, aluminum or PVC and mounted on the wall, flat or on standoffs, behind the counter or at reception.',
+        },
+      },
+      {
+        name: { fr: 'Logo lumineux', en: 'Lit logo' },
+        diagram: 'logo-halo',
+        text: {
+          fr: 'Un logo en relief éclairé par l’arrière : la lumière se pose sur le mur et le logo se détache, même dans une salle tamisée.',
+          en: 'A dimensional logo lit from behind: the light falls on the wall and the logo stands out, even in a dim room.',
+        },
+      },
+      {
+        name: { fr: 'Néon DEL décoratif', en: 'Decorative LED neon' },
+        diagram: 'neon-led',
+        text: {
+          fr: 'Un mot, une signature ou un dessin en néon DEL, pour un mur de salle, un coin photo ou une vitrine vue de l’intérieur.',
+          en: 'A word, a signature or a drawing in LED neon, for a dining room wall, a photo corner or a window seen from inside.',
+        },
+      },
+    ],
+    choose: {
+      pros: {
+        fr: [
+          'Porte l’image de l’entreprise là où les clients passent du temps.',
+          'À l’abri de la météo : plus de choix de matériaux, de finis et de couleurs.',
+          'En général, pas de permis municipal à demander.',
+        ],
+        en: [
+          'Carries the brand where customers spend their time.',
+          'Out of the weather: more choice of materials, finishes and colours.',
+          'Usually no city permit to apply for.',
+        ],
+      },
+      cons: {
+        fr: [
+          'Vue seulement par les clients déjà entrés.',
+          'Un logo lumineux ou un néon demande une prise ou un raccordement près du mur.',
+        ],
+        en: [
+          'Seen only by customers who are already inside.',
+          'A lit logo or neon needs an outlet or a power feed near the wall.',
+        ],
+      },
+    },
+    lifespan: [
+      {
+        label: { fr: 'Logo et lettres en relief', en: 'Dimensional logo and letters' },
+        value: {
+          fr: 'Acrylique, aluminium ou PVC à l’intérieur : 20 ans et plus, sans soleil ni gel',
+          en: 'Acrylic, aluminum or PVC indoors: 20+ years, with no sun or frost',
+        },
+      },
+      {
+        label: { fr: 'Vinyle mural', en: 'Wall vinyl' },
+        value: {
+          fr: '10 ans et plus à l’intérieur, loin du soleil direct',
+          en: '10+ years indoors, away from direct sun',
+        },
+      },
+      {
+        label: { fr: 'Éclairage DEL', en: 'LED lighting' },
+        value: {
+          fr: 'Environ 50 000 heures, soit une dizaine d’années allumé 12 h par jour',
+          en: 'About 50,000 hours, roughly 10 years lit 12 hours a day',
+        },
+      },
+      {
+        label: { fr: 'Consommation', en: 'Energy use' },
+        value: {
+          fr: 'Logo lumineux de 1 m : environ 20 à 40 W. Néon DEL : environ 10 W par mètre, soit environ 25 $ par année pour 5 m allumés 12 h par jour',
+          en: 'A 1 m (3 ft) lit logo: about 20 to 40 W. LED neon: about 10 W per metre, about $25 a year for 5 m lit 12 hours a day',
+        },
+      },
+    ],
+    priceFactors: {
+      fr: [
+        'Les dimensions du logo ou du lettrage',
+        'Les matériaux et les finis',
+        'Lumineux ou non',
+        'Le type de mur : gypse, brique, verre ou bois',
+        'Le nombre de pièces à poser',
+      ],
+      en: [
+        'Size of the logo or lettering',
+        'Materials and finishes',
+        'Lit or not',
+        'The wall: drywall, brick, glass or wood',
+        'The number of pieces to install',
+      ],
+    },
+    faq: [
+      {
+        q: {
+          fr: 'Faut-il un permis pour une enseigne intérieure?',
+          en: 'Does an interior sign need a permit?',
+        },
+        a: {
+          fr: 'En général, non : les règlements municipaux visent l’affichage extérieur. Si l’enseigne se voit de la rue à travers la vitrine, les règles de la Loi 96 sur le français peuvent s’appliquer.',
+          en: 'Usually not: city bylaws cover outdoor signs. If the sign can be seen from the street through the window, Bill 96’s French-language rules may apply.',
+        },
+      },
+      {
+        q: {
+          fr: 'Sur quel mur peut-on poser un logo en relief?',
+          en: 'What wall can a dimensional logo go on?',
+        },
+        a: {
+          fr: 'Presque tous : gypse, brique, béton, bois ou verre. On choisit la fixation selon le mur et le poids : ancrages, entretoises, ou adhésif pour les pièces légères.',
+          en: 'Almost any: drywall, brick, concrete, wood or glass. The fixing depends on the wall and the weight: anchors, standoffs, or adhesive for light pieces.',
+        },
+      },
+    ],
+    photoCaption: {
+      fr: 'Logo 3D de Crusty’s, sur le mur du restaurant',
+      en: 'Crusty’s 3D logo, on the restaurant wall',
+    },
+    photo: crustys,
   },
 ];
 
-export const signTypeById = Object.fromEntries(signTypes.map((s) => [s.id, s])) as Record<
+/** The sign types shown on the site: every page, list, filter and form uses this. */
+export const signTypes = allSignTypes.filter((s) => !s.hidden);
+
+export const signTypeById = Object.fromEntries(allSignTypes.map((s) => [s.id, s])) as Record<
   SignTypeId,
   SignType
 >;

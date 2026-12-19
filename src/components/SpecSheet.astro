@@ -17,7 +17,10 @@ const s = t(lang).spec;
 
 const rows: { label: string; value: string | null }[] = [
   { label: s.client, value: d.client },
-  { label: s.location, value: d.city ? `${d.city}, ${d.province}` : null },
+  {
+    label: s.location,
+    value: d.area || d.city ? `${d.area?.[lang] ?? d.city}, ${d.province}` : null,
+  },
   { label: s.signType, value: signTypeNames(d.signTypes, lang) },
   {
     label: s.illumination,
@@ -30,7 +33,7 @@ const rows: { label: string; value: string | null }[] = [
           label: s.materials,
           value: d.materials.length ? d.materials.map((m) => m[lang]).join(', ') : null,
         },
-        { label: s.size, value: d.size },
+        { label: s.size, value: d.size?.[lang] ?? null },
       ]),
   { label: s.installed, value: d.year ? String(d.year) : null },
 ];

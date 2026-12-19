@@ -9,7 +9,7 @@ import PageIntro from '../components/PageIntro.astro';
 import ProjectIndex from '../components/ProjectIndex.astro';
 import Photo from '../components/ui/Photo.astro';
 import SectionHead from '../components/ui/SectionHead.astro';
-import type { SignType } from '../data/signTypes';
+import type { PagedSignType } from '../data/signTypes';
 import { getProjects } from '../lib/projects';
 import { breadcrumbSchema } from '../lib/schema';
 import { pathFor, type Lang } from '../i18n/routes';
@@ -17,7 +17,7 @@ import { t } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
-  type: SignType;
+  type: PagedSignType;
 }
 
 const { lang, type } = Astro.props;
@@ -108,7 +108,9 @@ const num = () => String(++n).padStart(2, '0');
           lang={lang}
           alt={type.photoCaption[lang]}
           caption={type.photoCaption[lang]}
-          ratio="4/5"
+          src={type.photo}
+          ratio={type.photo ? 'auto' : '4/5'}
+          sizes="(min-width: 64rem) 40vw, 100vw"
           tone="night"
         />
       </div>

@@ -39,6 +39,8 @@ const inkParts = ['l-m', 'l-e', 'l-d', 'l-i', 'l-a'] as const; // halo-lit, blac
 const litParts = ['l-i-dot', 'l-l', 'l-u', 'x-fwd', 'x-back'] as const; // front-lit amber
 // Depth of the channel letters' returns, drawn as stacked copies down and to the right.
 const returnSteps = [2.4, 1.6, 0.8];
+// Each shape is defined once (#hl-…) and reused by every layer, instead of ~9 copies of the path data.
+const ref = (k: string) => `#hl-${k}`;
 
 // DRAFT(fr): owner approves the final wording (plan 7.1)
 const copy = {
@@ -81,6 +83,9 @@ const copy = {
       <!-- The halo is its own layer so its slow "breathing" runs on the compositor -->
       <svg class="hero-halo" viewBox="-10 0 960 210" aria-hidden="true" focusable="false">
         <defs>
+          {order.map((k) => (
+            <path id={`hl-${k}`} d={p[k]} vector-effect="non-scaling-stroke" />
+          ))}
           <!-- Two falloffs, like real LEDs washing a wall: a tight core and a wide spill -->
           <filter id="hero-halo-core" x="-20%" y="-40%" width="140%" height="180%">
             <feGaussianBlur stdDeviation="3"></feGaussianBlur>
@@ -108,18 +113,18 @@ const copy = {
         <g mask="url(#hero-rib-mask)">
           <g filter="url(#hero-halo-spill)" fill="#F0A431" opacity="0.9">
             {inkParts.map((k) => (
-              <path d={p[k]} data-halo={k} transform="translate(0 3)" />
+              <use href={ref(k)} data-halo={k} transform="translate(0 3)" />
             ))}
             {litParts.map((k) => (
-              <path d={p[k]} data-halo={k} />
+              <use href={ref(k)} data-halo={k} />
             ))}
           </g>
           <g filter="url(#hero-halo-core)" fill="#FFB845">
             {inkParts.map((k) => (
-              <path d={p[k]} data-halo={k} transform="translate(0 2)" />
+              <use href={ref(k)} data-halo={k} transform="translate(0 2)" />
             ))}
             {litParts.map((k) => (
-              <path d={p[k]} data-halo={k} />
+              <use href={ref(k)} data-halo={k} />
             ))}
           </g>
         </g>
@@ -143,7 +148,7 @@ const copy = {
         <!-- Shop drawing: faint outlines, then the router pass -->
         <g class="hero-outline-faint" fill="none">
           {order.map((k) => (
-            <path d={p[k]} />
+            <use href={ref(k)} />
           ))}
         </g>
         <g class="hero-outline" fill="none">
@@ -157,7 +162,7 @@ const copy = {
           <!-- Standoff shadow: the letters sit away from the wall -->
           <g class="hero-shadow" filter="url(#hero-shadow)" transform="translate(7 9)">
             {order.map((k) => (
-              <path d={p[k]} />
+              <use href={ref(k)} />
             ))}
           </g>
           <!-- Returns: the aluminium sides of the channel letters -->
@@ -165,28 +170,27 @@ const copy = {
             {returnSteps.map((d) => (
               <g transform={`translate(${d} ${d * 1.2})`}>
                 {[...inkParts, 'kufic' as const].map((k) => (
-                  <path d={p[k]} class="hero-return-ink" />
+                  <use href={ref(k)} class="hero-return-ink" />
                 ))}
                 {litParts.map((k) => (
-                  <path d={p[k]} class="hero-return-lit" />
+                  <use href={ref(k)} class="hero-return-lit" />
                 ))}
               </g>
             ))}
           </g>
           <g class="hero-face-ink">
-            {inkParts.map((k) => (
-              <path d={p[k]} />
+            {[...inkParts, 'kufic' as const].map((k) => (
+              <use href={ref(k)} />
             ))}
-            <path d={p.kufic}></path>
           </g>
           <g class="hero-face-unlit">
             {litParts.map((k) => (
-              <path d={p[k]} />
+              <use href={ref(k)} />
             ))}
           </g>
           <g class="hero-face-lit">
             {litParts.map((k) => (
-              <path d={p[k]} data-lit={k} />
+              <use href={ref(k)} data-lit={k} />
             ))}
           </g>
         </g>
@@ -317,7 +321,7 @@ const copy = {
     fill: var(--color-lit-deep);
   }
 
-  .hero-outline-faint path {
+  .hero-outline-faint use {
     stroke: var(--color-ink);
     stroke-opacity: 0;
     stroke-width: 1;
@@ -391,7 +395,7 @@ const copy = {
   }
 
   /* ---- Start state of the intro (set before first paint) ---- */
-  :global(.intro-pending) .hero-outline-faint path {
+  :global(.intro-pending) .hero-outline-faint use {
     stroke-opacity: 0.15;
   }
 
@@ -404,8 +408,8 @@ const copy = {
     transform: scaleX(0);
   }
 
-  :global(.intro-pending) .hero-face-lit path,
-  :global(.intro-pending) .hero-halo path,
+  :global(.intro-pending) .hero-face-lit use,
+  :global(.intro-pending) .hero-halo use,
   :global(.intro-pending) .hero-tagline path {
     opacity: 0;
   }

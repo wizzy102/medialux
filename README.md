@@ -58,4 +58,4 @@ Every push then gets a preview URL with valid HTTPS. The `medialux.ca` domain is
 
 ## Presentation build
 
-By default the site builds as a presentation version: a banner says photos and some text are still to come, draft projects are listed, and the quote form shows its thank-you state without sending. For the live build set `PUBLIC_DEMO=false` (only published projects with client permission are listed).
+By default the site builds as a presentation version: draft projects are listed, and the quote form shows its thank-you state without sending. For the live build set `PUBLIC_DEMO=false` (only published projects with client permission are listed).

@@ -1,0 +1,169 @@
+---
+/**
+ * Terms of use (footer link). DRAFT: plain-language terms for a Quebec business website,
+ * to be reviewed by Medialux's lawyer before launch (CONTENT-GAPS.md).
+ */
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import { site } from '../data/site';
+import { pathFor, type Lang } from '../i18n/routes';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const fr = lang === 'fr';
+const c = fr
+  ? {
+      title: 'Conditions d’utilisation',
+      description:
+        'Les conditions d’utilisation du site de Medialux : contenu, demandes de soumission, propriété intellectuelle et droit applicable.',
+      lead: 'Les règles simples qui encadrent l’utilisation de ce site.',
+      updated: 'Dernière mise à jour : 18 décembre 2026',
+    }
+  : {
+      title: 'Terms of use',
+      description:
+        'The terms of use of the Medialux website: content, quote requests, intellectual property and governing law.',
+      lead: 'The simple rules for using this site.',
+      updated: 'Last updated: December 18, 2026',
+    };
+---
+
+<Base title={c.title} description={c.description}>
+  <PageIntro
+    lang={lang}
+    title={c.title}
+    lead={c.lead}
+    crumbs={[{ label: 'Medialux', href: pathFor('home', lang) }, { label: c.title }]}
+  >
+    <p class="label muted mt-6">{c.updated}</p>
+  </PageIntro>
+
+  <section class="section pt-12">
+    <div class="frame grid-12">
+      {fr ? (
+        <div class="prose col-span-12 lg:col-span-7 lg:col-start-4">
+          <h2 class="h3">Le site</h2>
+          <p>
+            Ce site présente {site.legalName} (« Medialux »), ses services et ses réalisations. En
+            l’utilisant, vous acceptez ces conditions. Nous pouvons modifier le site et ces
+            conditions en tout temps; la date en haut de la page indique la dernière mise à jour.
+          </p>
+
+          <h2 class="h3">Soumissions et prix</h2>
+          <p>
+            Une demande envoyée par le formulaire n’est pas une commande. Un projet ne nous engage
+            qu’une fois la soumission écrite acceptée par les deux parties.
+          </p>
+          <p>
+            Les délais, les durées de vie, la consommation d’énergie et les autres chiffres
+            présentés sur le site sont donnés à titre indicatif. Ils varient selon le projet, les
+            matériaux et le lieu d’installation.
+          </p>
+
+          <h2 class="h3">Propriété intellectuelle</h2>
+          <p>
+            Les textes, dessins, photos et le logo de Medialux appartiennent à Medialux. Les logos
+            et les marques des clients montrés dans nos réalisations appartiennent à leurs
+            propriétaires. Merci de ne pas les reproduire sans autorisation.
+          </p>
+
+          <h2 class="h3">Les fichiers que vous nous envoyez</h2>
+          <p>
+            En nous envoyant un logo ou des photos, vous confirmez avoir le droit de les utiliser.
+            Nous nous en servons seulement pour préparer votre projet, comme l’explique notre{' '}
+            <a href={pathFor('privacy', lang)}>politique de confidentialité</a>.
+          </p>
+
+          <h2 class="h3">Liens vers d’autres sites</h2>
+          <p>
+            Le site renvoie à d’autres sites, comme Instagram et Facebook. Nous ne sommes pas
+            responsables de leur contenu ni de leurs pratiques.
+          </p>
+
+          <h2 class="h3">Responsabilité</h2>
+          <p>
+            Nous faisons de notre mieux pour que l’information du site soit exacte et à jour, sans
+            pouvoir le garantir. Dans la mesure permise par la loi, notamment la Loi sur la
+            protection du consommateur, Medialux n’est pas responsable des dommages liés à
+            l’utilisation du site.
+          </p>
+
+          <h2 class="h3">Droit applicable</h2>
+          <p>
+            Ces conditions sont régies par les lois du Québec et les lois du Canada qui s’y
+            appliquent.
+          </p>
+
+          <h2 class="h3">Nous joindre</h2>
+          <p>
+            Une question sur ces conditions? Appelez-nous au{' '}
+            <a href={`tel:${site.phone.tel}`}>{site.phone.display}</a> ou écrivez à{' '}
+            <a href={`mailto:${site.email}`}>{site.email}</a>.
+          </p>
+        </div>
+      ) : (
+        <div class="prose col-span-12 lg:col-span-7 lg:col-start-4">
+          <h2 class="h3">This site</h2>
+          <p>
+            This site presents {site.legalName} (“Medialux”), its services and its work. By using
+            it, you accept these terms. We may change the site and these terms at any time; the date
+            at the top of this page shows the last update.
+          </p>
+
+          <h2 class="h3">Quotes and prices</h2>
+          <p>
+            A request sent through the form is not an order. A project binds us only once a written
+            quote has been accepted by both parties.
+          </p>
+          <p>
+            Timelines, lifespans, energy use and other figures on this site are indicative. They
+            vary with the project, the materials and the installation site.
+          </p>
+
+          <h2 class="h3">Intellectual property</h2>
+          <p>
+            Medialux’s text, drawings, photos and logo belong to Medialux. The client logos and
+            trademarks shown in our work belong to their owners. Please don’t reproduce them without
+            permission.
+          </p>
+
+          <h2 class="h3">Files you send us</h2>
+          <p>
+            When you send us a logo or photos, you confirm you have the right to use them. We use
+            them only to prepare your project, as explained in our{' '}
+            <a href={pathFor('privacy', lang)}>privacy policy</a>.
+          </p>
+
+          <h2 class="h3">Links to other sites</h2>
+          <p>
+            This site links to other sites, such as Instagram and Facebook. We are not responsible
+            for their content or practices.
+          </p>
+
+          <h2 class="h3">Liability</h2>
+          <p>
+            We do our best to keep the information on this site accurate and up to date, but cannot
+            guarantee it. To the extent permitted by law, including Quebec’s Consumer Protection
+            Act, Medialux is not liable for damages related to the use of this site.
+          </p>
+
+          <h2 class="h3">Governing law</h2>
+          <p>
+            These terms are governed by the laws of Quebec and the federal laws of Canada that apply
+            there.
+          </p>
+
+          <h2 class="h3">Contact us</h2>
+          <p>
+            A question about these terms? Call us at{' '}
+            <a href={`tel:${site.phone.tel}`}>{site.phone.display}</a> or write to{' '}
+            <a href={`mailto:${site.email}`}>{site.email}</a>.
+          </p>
+        </div>
+      )}
+    </div>
+  </section>
+</Base>

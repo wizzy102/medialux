@@ -1,0 +1,33 @@
+# Source: Medialux (photo and facts sent on 2026-12-18). The restaurant is at
+# 3339-F boulevard des Sources, Dollard-des-Ormeaux; only the city is shown on the site.
+# Lighting given as "front-lit LED (to confirm)".
+title: Juliette & Chocolat
+client: Juliette & Chocolat
+city: Dollard-des-Ormeaux
+province: QC
+signTypes: [fascia]
+illumination: front-lit
+materials:
+  - fr: Aluminium et acrylique
+    en: Aluminum & acrylic
+size:
+  fr: Environ 20 × 3 pi
+  en: Approx. 20 × 3 ft
+year: 2022
+order: 7
+summary:
+  fr: Un restaurant de chocolat et de desserts réputé, dans l’Ouest-de-l’Île de Montréal. Une enseigne de façade sur mesure, au fini rouge signature de la marque, avec un lettrage blanc et le logo rond distinctif.
+  en: A renowned chocolate and dessert restaurant in Montréal’s West Island. A custom fascia sign featuring the brand’s signature red finish, white lettering and distinctive circular logo.
+story:
+  fr:
+    - Pour Juliette & Chocolat, boulevard des Sources à Dollard-des-Ormeaux, Medialux a fabriqué et installé une enseigne de façade d’environ 20 pi de long au-dessus de la vitrine. Le bandeau rouge porte le nom en lettres blanches, et le logo rond, plus haut que le bandeau, en marque le centre.
+  en:
+    - For Juliette & Chocolat on boulevard des Sources in Dollard-des-Ormeaux, Medialux built and installed a fascia sign about 20 ft long above the storefront. The red band carries the name in white letters, and the round logo, taller than the band, marks its centre.
+photos:
+  - kind: day
+    src: ../../assets/projects/juliette-chocolat/fascia.webp
+    alt:
+      fr: Enseigne de façade rouge de Juliette & Chocolat, lettrage blanc et logo rond au centre, au-dessus de la vitrine, de jour
+      en: Juliette & Chocolat red fascia sign, white lettering and a round logo in the middle, above the storefront, in daylight
+status: published
+clientPermission: true

@@ -1,0 +1,35 @@
+# Source: Medialux (photo and facts sent on 2026-12-18). The restaurant is at
+# 5899 rue Sherbrooke Ouest, Montréal; only the neighbourhood is shown on the site.
+title: Crusty’s
+client: Crusty’s
+city: Montréal
+area:
+  fr: Notre-Dame-de-Grâce, Montréal
+  en: Notre-Dame-de-Grâce, Montréal
+province: QC
+signTypes: [interior]
+illumination: non-lit
+materials:
+  - fr: Acrylique et aluminium
+    en: Acrylic & aluminum
+size:
+  fr: Environ 5 × 3 pi
+  en: Approx. 5 × 3 ft
+year: 2021
+order: 4
+summary:
+  fr: Un restaurant de restauration rapide d’inspiration rétro à Notre-Dame-de-Grâce. Un logo 3D sur mesure aux lettres en relief bien affirmées, pensé pour s’accorder avec l’intérieur coloré et l’esprit diner vintage du restaurant.
+  en: A retro-inspired fast-food restaurant in Notre-Dame-de-Grâce. A custom 3D logo sign with bold dimensional lettering, designed to complement the restaurant’s vibrant interior and vintage diner aesthetic.
+story:
+  fr:
+    - Pour Crusty’s, sur la rue Sherbrooke Ouest, Medialux a fabriqué le logo du restaurant en lettres et en formes découpées en relief, montées sur le mur de tôle ondulée rouge de la salle. Le cornet de frites ailé et le nom en jaune et noir reprennent l’esprit diner des années 50 du décor, entre la pompe à essence et la banquette taxi.
+  en:
+    - For Crusty’s on Sherbrooke Street West, Medialux built the restaurant’s logo as cut dimensional letters and shapes, mounted on the red corrugated-metal wall of the dining room. The winged fry carton and the yellow-and-black name pick up the 1950s diner look of the room, between the gas pump and the taxi bench.
+photos:
+  - kind: detail
+    src: ../../assets/projects/crustys/logo.jpg
+    alt:
+      fr: Logo 3D de Crusty’s, un cornet de frites ailé et le nom en jaune et noir, sur le mur de tôle rouge du restaurant
+      en: Crusty’s 3D logo, a winged fry carton and the name in yellow and black, on the restaurant’s red corrugated wall
+status: published
+clientPermission: true

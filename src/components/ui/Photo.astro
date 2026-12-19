@@ -5,7 +5,6 @@
  */
 import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
-import { site } from '../../data/site';
 import type { Lang } from '../../i18n/routes';
 import { t } from '../../i18n/ui';
 
@@ -15,11 +14,14 @@ interface Props {
   /** What the photo will show, printed on the placeholder: "Façade de nuit, vue de face" */
   caption?: string;
   src?: ImageMetadata | undefined;
-  ratio?: '16/9' | '3/2' | '4/3' | '4/5' | '1/1' | '21/9';
+  /** 'auto' keeps a real photo's own shape, uncropped (3/2 for the placeholder) */
+  ratio?: '16/9' | '3/2' | '4/3' | '4/5' | '1/1' | '21/9' | 'auto';
   sizes?: string;
   priority?: boolean;
   tone?: 'day' | 'night' | 'shop';
   class?: string;
+  /** The part of the photo kept in view when the frame crops it (CSS object-position) */
+  focus?: string;
 }
 
 const {
@@ -32,21 +34,11 @@ const {
   priority = false,
   tone = 'day',
   class: className,
+  focus = '50% 50%',
 } = Astro.props;
 
-// Temporary web photos (src/assets/placeholders/) fill every empty frame in the presentation
-// build. Delete that folder and this block once the real photos are in.
-const pool = import.meta.glob<{ default: ImageMetadata }>('../../assets/placeholders/*.jpg', {
-  eager: true,
-});
-const stockPool = tone === 'night' ? 'night' : 'day';
-const stock = Object.entries(pool)
-  .filter(([path]) => path.includes(`/${stockPool}-`))
-  .map(([, m]) => m.default);
-let hash = 0;
-for (const ch of alt) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
-const fallback = site.demo && !src && stock.length ? stock[hash % stock.length] : undefined;
-const shown = src ?? fallback;
+const shown = src;
+const aspect = ratio !== 'auto' ? ratio : shown ? `${shown.width}/${shown.height}` : '3/2';
 ---
 
 {shown ? (
@@ -54,16 +46,16 @@ const shown = src ?? fallback;
     src={shown}
     alt={alt}
     sizes={sizes}
-    widths={[480, 800, 1200, 1600, 2400]}
+    widths={[480, 800, 1200, 1600]}
     loading={priority ? 'eager' : 'lazy'}
     fetchpriority={priority ? 'high' : 'auto'}
     class:list={['photo', className]}
-    style={`aspect-ratio: ${ratio}; object-fit: cover`}
+    style={`aspect-ratio: ${aspect}; object-fit: cover; object-position: ${focus}`}
   />
 ) : (
   <div
     class:list={['photo photo-placeholder', `photo-${tone}`, className]}
-    style={`aspect-ratio: ${ratio}`}
+    style={`aspect-ratio: ${aspect}`}
     role="img"
     aria-label={`${t(lang).photoToCome} : ${alt}`}
   >

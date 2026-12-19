@@ -1,0 +1,36 @@
+# Source: Medialux (photo and facts sent on 2026-12-18). The spa is at
+# 59 rue de Brésoles, Montréal; only the neighbourhood is shown on the site.
+title: Loft Club Beauté
+client: Loft Club Beauté
+city: Montréal
+area:
+  fr: Vieux-Montréal
+  en: Old Montréal
+province: QC
+signTypes: [blade]
+illumination: non-lit
+materials:
+  - fr: Aluminium et lettrage en vinyle
+    en: Aluminum & vinyl graphics
+size:
+  fr: Environ 24 × 30 po
+  en: Approx. 24 × 30 in
+year: 2022
+featured: true
+order: 3
+summary:
+  fr: Un club de beauté et spa raffiné dans le Vieux-Montréal. Une enseigne en drapeau suspendue sur mesure, avec un logo minimaliste en noir et blanc, complétée par une signalétique intérieure décorative et un éclairage en néon DEL.
+  en: A sophisticated beauty club and spa in Old Montréal. A custom hanging blade sign featuring a minimalist monochrome logo, complemented by decorative interior signage and LED neon lighting.
+story:
+  fr:
+    - Pour le Loft Club Beauté, rue de Brésoles dans le Vieux-Montréal, Medialux a fabriqué une enseigne en drapeau suspendue à une potence noire, perpendiculaire à la façade de pierre. Le panneau en aluminium découpé en écusson porte le logo en lettrage de vinyle blanc sur fond noir, lisible des deux côtés de la rue. À l’intérieur, une signalétique décorative et un néon DEL complètent l’image du spa.
+  en:
+    - For Loft Club Beauté on rue de Brésoles in Old Montréal, Medialux built a blade sign that hangs from a black bracket, perpendicular to the stone façade. The shield-shaped aluminum panel carries the logo in white vinyl on black and reads from both directions along the street. Inside, decorative signage and LED neon complete the spa’s look.
+photos:
+  - kind: night
+    src: ../../assets/projects/loft-club-beaute/blade.webp
+    alt:
+      fr: Enseigne en drapeau du Loft Club Beauté, un écusson noir au logo blanc suspendu à une potence sur une façade de pierre du Vieux-Montréal
+      en: Loft Club Beauté blade sign, a black shield with a white logo hanging from a bracket on an Old Montréal stone façade
+status: published
+clientPermission: true

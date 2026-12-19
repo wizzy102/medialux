@@ -1,0 +1,33 @@
+# Source: Medialux (photo and facts sent on 2026-12-18). The centre is at
+# 1215 boulevard Curé-Labelle, Laval; only the city is shown on the site.
+# Lighting given as "internal LED (to confirm)".
+title: Centre DIB
+client: Centre DIB
+city: Laval
+province: QC
+signTypes: [pylons]
+illumination: internal
+materials:
+  - fr: Acier, aluminium et panneaux en acrylique
+    en: Steel, aluminum & acrylic panels
+size:
+  fr: Environ 20 × 10 pi (face de l’enseigne)
+  en: Approx. 20 × 10 ft (sign face)
+year: 2021
+order: 6
+summary:
+  fr: Un grand pylône multilocataires pour un centre commercial de Laval. Un panneau d’identification par commerce, conçu pour être vu de loin depuis la route et aider les visiteurs à trouver chaque commerce.
+  en: A large-scale multi-tenant pylon sign for a commercial centre in Laval. Featuring individual business identification panels, designed to maximize roadside visibility and help visitors locate businesses.
+story:
+  fr:
+    - Pour le Centre DIB, boulevard Curé-Labelle à Laval, Medialux a fabriqué et installé un pylône multilocataires d’environ 20 pi de haut. L’en-tête porte le nom du centre ; en dessous, deux colonnes de panneaux en acrylique identifient chaque commerce, dont Allons Burger, un autre client de Medialux. Quand un local change de locataire, seul son panneau est remplacé.
+  en:
+    - For Centre DIB on boulevard Curé-Labelle in Laval, Medialux built and installed a multi-tenant pylon about 20 ft tall. The header carries the centre’s name; below it, two columns of acrylic panels identify each business, including Allons Burger, another Medialux client. When a unit changes hands, only its panel is replaced.
+photos:
+  - kind: day
+    src: ../../assets/projects/centre-dib/pylon.jpg
+    alt:
+      fr: Pylône multilocataires du Centre DIB à Laval, avec l’en-tête du centre et deux colonnes de panneaux de commerces
+      en: Centre DIB multi-tenant pylon in Laval, with the centre’s header and two columns of business panels
+status: published
+clientPermission: true

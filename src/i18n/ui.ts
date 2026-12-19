@@ -10,7 +10,7 @@ export const ui = {
     nav: {
       work: 'Réalisations',
       signs: 'Enseignes',
-      shop: 'Atelier',
+      about: 'À propos',
       contact: 'Contact',
       quote: 'Soumission',
       menu: 'Menu',
@@ -28,7 +28,7 @@ export const ui = {
     toConfirm: 'À confirmer',
     photoToCome: 'Photo à venir',
     footer: {
-      tagline: 'Graphisme · Impression · Signalisation',
+      terms: 'Conditions d’utilisation',
       pitch: 'Du logo à l’enseigne allumée, dessinée et fabriquée dans notre atelier.',
       signs: 'Enseignes',
       company: 'Medialux',
@@ -36,7 +36,6 @@ export const ui = {
       social: 'Réseaux sociaux',
       privacy: 'Confidentialité',
       faq: 'Questions fréquentes',
-      beyond: 'Au-delà de l’enseigne',
       bill96: 'Guide Loi 96',
       rights: 'Tous droits réservés.',
     },
@@ -57,7 +56,7 @@ export const ui = {
     nav: {
       work: 'Work',
       signs: 'Signs',
-      shop: 'Shop',
+      about: 'About',
       contact: 'Contact',
       quote: 'Get a quote',
       menu: 'Menu',
@@ -75,7 +74,7 @@ export const ui = {
     toConfirm: 'To confirm',
     photoToCome: 'Photo to come',
     footer: {
-      tagline: 'Design · Print · Signs',
+      terms: 'Terms of use',
       pitch: 'From the logo to the lit sign, designed and built in our shop.',
       signs: 'Signs',
       company: 'Medialux',
@@ -83,7 +82,6 @@ export const ui = {
       social: 'Social',
       privacy: 'Privacy',
       faq: 'FAQ',
-      beyond: 'Beyond signs',
       bill96: 'Bill 96 guide',
       rights: 'All rights reserved.',
     },

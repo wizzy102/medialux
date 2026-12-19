@@ -1,0 +1,33 @@
+# Source: Medialux (photo and facts sent on 2026-12-18). The restaurant is at
+# 1205 boulevard Curé-Labelle, Laval; only the city is shown on the site.
+title: Allons Burger
+client: Allons Burger
+city: Laval
+province: QC
+signTypes: [light-boxes]
+illumination: internal
+materials:
+  - fr: Aluminium et acrylique
+    en: Aluminum & acrylic
+size:
+  fr: Environ 15 à 20 pi de large (installation complète)
+  en: Approx. 15–20 ft wide (full installation)
+year: 2020
+featured: true
+order: 2
+summary:
+  fr: Une enseigne de façade lumineuse découpée selon le logo du restaurant, en forme de burger, avec quatre pictos lumineux de mets pour une présence colorée et reconnaissable dans la rue.
+  en: A bold, custom-shaped illuminated storefront sign featuring the restaurant’s signature burger logo and four illuminated food icons, creating a vibrant and recognizable street presence.
+story:
+  fr:
+    - Pour le restaurant Allons Burger à Laval, Medialux a fabriqué et installé des caissons lumineux sur mesure. Le logo principal suit la forme d’un burger, en trois parties, et quatre pictos ronds (burger, frites, poutine et hot-dog) l’accompagnent sur la façade. Tout est éclairé de l’intérieur aux DEL.
+  en:
+    - For the Allons Burger restaurant in Laval, Medialux built and installed custom light boxes. The main logo follows the shape of a burger, in three parts, and four round icons (burger, fries, poutine and hot dog) run alongside it on the façade. Everything is lit from inside with LEDs.
+photos:
+  - kind: night
+    src: ../../assets/projects/allons-burger/storefront.jpg
+    alt:
+      fr: Enseigne lumineuse d’Allons Burger en forme de burger, avec quatre pictos de mets allumés, sur la façade du restaurant à Laval, de nuit
+      en: Allons Burger’s burger-shaped light box sign with four lit food icons on the restaurant façade in Laval, at night
+status: published
+clientPermission: true

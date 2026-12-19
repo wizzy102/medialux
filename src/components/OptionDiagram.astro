@@ -5,6 +5,7 @@
  * Letters and logos: a section through the sign on the wall, then the logo's X (or its symbol)
  * seen from the front. Fascia and pylons: elevations. Neon: the tube from the front, then cut.
  * Light boxes: a section and the box from the front (a top view for projecting boxes).
+ * Blade signs: the panel seen from the sidewalk, then from above.
  * Decorative: the option's title and text already say the same thing.
  */
 import { logoPaths as p } from './logo/paths';
@@ -27,6 +28,7 @@ export type DiagramKind =
   | 'box-single'
   | 'box-double'
   | 'box-pushthrough'
+  | 'blade-hanging'
   | 'pylon-single'
   | 'pylon-multi'
   | 'pylon-monument';
@@ -791,6 +793,53 @@ const faceX = onStandoffs ? 108 : 100;
       </g>
     )}
 
+    {kind === 'blade-hanging' && (
+      <g>
+        {/* ---- Seen from the sidewalk: a panel hanging from a bracket, no power ---- */}
+        <rect x="20" y="36" width="12" height="172" fill={`url(#${id}-hatch)`} class="od-wall" />
+        <path d="M32 64H146M50 64L32 84" class="od-arm" />
+        <path d="M62 64V78M128 64V78" class="od-arm" />
+        <rect x="52" y="78" width="86" height="70" class="od-band-dark" />
+        <g transform={word(95, 113, 0.08)} class="od-word-white">
+          {[...inkParts, ...litParts].map((d) => (
+            <path d={d} />
+          ))}
+        </g>
+        <path d="M100 64V44" class="od-leader" />
+        <text x="100" y="40" text-anchor="middle" class="od-small">
+          {T.bracket}
+        </text>
+        <path d="M16 208H156" class="od-ground" />
+        {/* Clearance under the sign, set by the city */}
+        <path d="M148 148V208M144 148H152M144 208H152" class="od-dim" />
+        <text x="142" y="182" text-anchor="end" class="od-small">
+          {T.clearance}
+        </text>
+
+        <line x1="168" y1="20" x2="168" y2="220" class="od-divider" />
+
+        {/* ---- Top view: the panel stands out from the wall and reads from both sides ---- */}
+        <rect x="180" y="36" width="20" height="172" fill={`url(#${id}-hatch)`} class="od-wall" />
+        <rect x="200" y="118" width="96" height="4" class="od-arm-top" />
+        <rect x="216" y="116" width="72" height="8" class="od-band-dark" />
+        <path d="M252 78v26m-4 -6l4 6l4 -6M252 162v-26m-4 6l4 -6l4 6" class="od-dim" />
+        <path d="M280 116V64" class="od-leader" />
+        <text x="280" y="58" text-anchor="middle" class="od-small">
+          {T.twoFaces}
+        </text>
+        <text x="190" y="219" text-anchor="middle" class="od-small">
+          {T.wall}
+        </text>
+
+        <text x="84" y="236" text-anchor="middle" class="od-caption">
+          {T.sidewalk}
+        </text>
+        <text x="244" y="236" text-anchor="middle" class="od-caption">
+          {T.top}
+        </text>
+      </g>
+    )}
+
     {kind === 'box-double' && (
       <g>
         {/* ---- Top view: the box sticks out from the wall, a lit face on each side ---- */}
@@ -1307,6 +1356,10 @@ const faceX = onStandoffs ? 108 : 100;
 
   .od-muted {
     fill: var(--color-graphite);
+  }
+
+  .od-arm-top {
+    fill: var(--color-ink);
   }
 
   .od-alu {

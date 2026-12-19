@@ -27,10 +27,16 @@ export const illuminationLabel: Record<string, { fr: string; en: string }> = {
   'non-lit': { fr: 'Non lumineux', en: 'Non-lit' },
   neon: { fr: 'Néon de verre', en: 'Glass neon' },
   'led-neon': { fr: 'Néon DEL', en: 'LED neon' },
+  internal: { fr: 'Éclairage intérieur DEL', en: 'Internally lit LED' },
 };
 
 export function signTypeNames(ids: SignTypeId[], lang: Lang): string {
   return ids.map((id) => signTypeById[id].name[lang]).join(' + ');
+}
+
+/** A square or portrait photo: cropping it into a wide frame would cut the sign off. */
+export function isUpright(photo: Project['data']['photos'][number]) {
+  return !!photo.src && photo.src.width / photo.src.height < 1.25;
 }
 
 export function photoOf(p: Project, kinds: Project['data']['photos'][number]['kind'][]) {

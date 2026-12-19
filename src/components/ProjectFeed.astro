@@ -1,0 +1,430 @@
+---
+/**
+ * Work page feed (7.2): one project per screen, like a vertical story feed. Each project
+ * fills the space under the header and the filter bar; scrolling is free, with no snapping.
+ * The filters stay pinned under the header, work without a reload and update
+ * `?type=` so a filtered view can be shared. Without JS every project is listed.
+ */
+import Photo from './ui/Photo.astro';
+import { signTypes } from '../data/signTypes';
+import {
+  illuminationLabel,
+  photoOf,
+  projectUrl,
+  signTypeNames,
+  type Project,
+} from '../lib/projects';
+import type { Lang } from '../i18n/routes';
+
+interface Props {
+  lang: Lang;
+  projects: Project[];
+}
+
+const { lang, projects } = Astro.props;
+const fr = lang === 'fr';
+const used = new Set(projects.flatMap((p) => p.data.signTypes));
+const chips = signTypes.filter((s) => used.has(s.id));
+const cities = [...new Set(projects.map((p) => p.data.city).filter(Boolean))] as string[];
+const total = String(projects.length).padStart(2, '0');
+const L = {
+  all: fr ? 'Tout' : 'All',
+  filter: fr ? 'Filtrer par type d’enseigne' : 'Filter by sign type',
+  type: fr ? 'Type d’enseigne' : 'Sign type',
+  allTypes: fr ? 'Tous les types' : 'All sign types',
+  city: fr ? 'Ville' : 'City',
+  allCities: fr ? 'Toutes les villes' : 'All cities',
+  none: fr ? 'Aucun projet de ce type pour l’instant.' : 'No projects of this type yet.',
+  count: fr ? 'projets affichés' : 'projects shown',
+  countOne: fr ? 'projet affiché' : 'project shown',
+  see: fr ? 'Voir le projet' : 'See project',
+};
+---
+
+<div class="project-feed" data-feed>
+  <div class="feed-bar" data-feed-bar>
+    <div class="frame feed-bar-inner">
+      <div role="group" aria-label={L.filter} class="feed-chips">
+        <button type="button" class="chip" aria-pressed="true" data-filter="">
+          {L.all}
+        </button>
+        {chips.map((s) => (
+          <button type="button" class="chip" aria-pressed="false" data-filter={s.id}>
+            {s.name[lang]}
+          </button>
+        ))}
+      </div>
+      <div class="feed-tools">
+        <!-- Phones: the sign types as a dropdown, beside the city one -->
+        <label class="feed-type">
+          <span class="label muted feed-sr">{L.type}</span>
+          <select class="input" data-type-select>
+            <option value="">{L.allTypes}</option>
+            {chips.map((s) => (
+              <option value={s.id}>{s.name[lang]}</option>
+            ))}
+          </select>
+        </label>
+        {cities.length > 1 && (
+          <label class="feed-city">
+            <span class="label muted feed-sr">{L.city}</span>
+            <select class="input" data-city>
+              <option value="">{L.allCities}</option>
+              {cities.map((c) => (
+                <option value={c}>{c}</option>
+              ))}
+            </select>
+          </label>
+        )}
+        <p class="label muted feed-count" aria-live="polite">
+          <span data-count>{projects.length}</span>{' '}
+          <span data-count-label data-one={L.countOne} data-many={L.count}>
+            {projects.length === 1 ? L.countOne : L.count}
+          </span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <ol class="feed-list">
+    {projects.map((p, i) => {
+      const d = p.data;
+      const photo = photoOf(p, ['night', 'day', 'detail']);
+      const ar = photo.src ? photo.src.width / photo.src.height : 3 / 2;
+      const meta = [
+        signTypeNames(d.signTypes, lang),
+        d.illumination ? illuminationLabel[d.illumination]![lang] : null,
+        [d.area?.[lang] ?? d.city, d.year].filter(Boolean).join(', ') || null,
+      ]
+        .filter(Boolean)
+        .join(' — ');
+      const href = projectUrl(p.id, lang);
+      return (
+        <li
+          class="feed-item"
+          data-types={d.signTypes.join(' ')}
+          data-city={d.city ?? ''}
+          aria-labelledby={`feed-${p.id}`}
+        >
+          <div class="frame feed-item-inner">
+            <a href={href} class="feed-media" style={`--ar: ${ar}`} tabindex="-1">
+              <Photo
+                lang={lang}
+                alt={photo.alt[lang]}
+                src={photo.src}
+                ratio="auto"
+                sizes="(min-width: 64rem) 55vw, 100vw"
+                tone={photo.kind === 'night' ? 'night' : 'day'}
+                priority={i === 0}
+              />
+            </a>
+            <div class="feed-text">
+              <p class="label muted" data-feed-num>
+                {String(i + 1).padStart(2, '0')} / {total}
+              </p>
+              <h2 id={`feed-${p.id}`} class="display-l feed-title">
+                <a href={href} class="no-underline">
+                  {d.title}
+                </a>
+              </h2>
+              <p class="feed-summary">{d.summary[lang]}</p>
+              <p class="label muted">{meta}</p>
+              <a href={href} class="btn feed-cta">
+                {L.see}{' '}
+                <span class="arrow" aria-hidden="true">
+                  →
+                </span>
+              </a>
+            </div>
+          </div>
+        </li>
+      );
+    })}
+  </ol>
+  <p class="frame py-16 hidden" data-empty>
+    {L.none}
+  </p>
+</div>
+
+<style>
+  /* Header height (+ its rule), and the mobile call bar at the bottom of the screen */
+  .project-feed {
+    --feed-header: 65px;
+    --feed-bottom: 0px;
+    --feed-top: calc(var(--feed-header) + var(--feed-bar, 124px));
+    --feed-space: calc(100svh - var(--feed-top) - var(--feed-bottom));
+  }
+
+  @media (max-width: 47.99rem) {
+    .project-feed {
+      --feed-bottom: 56px;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .project-feed {
+      --feed-header: 81px;
+    }
+  }
+
+  /* Free scrolling (no snap). The offset only lands a project just under the pinned bar
+     when a filter jumps to it. */
+  :global(html:has([data-feed])) {
+    scroll-padding-top: var(--feed-snap-top, 0px);
+  }
+
+  /* ---- Filter bar, pinned under the header ---- */
+  .feed-bar {
+    position: sticky;
+    top: var(--feed-header);
+    z-index: 40;
+    background: var(--color-white);
+    border-bottom: 1px solid var(--color-ink);
+  }
+
+  .feed-bar-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+    padding-block: 16px;
+  }
+
+  .feed-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .feed-tools {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-left: auto;
+  }
+
+  .feed-city {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .feed-city select {
+    width: auto;
+  }
+
+  /* The type dropdown is for phones; wider screens have the chips */
+  .feed-type {
+    display: none;
+  }
+
+  /* Phones: two dropdowns side by side (sign type, city), every option one tap away.
+     Their labels and the count are read out to screen readers only. */
+  @media (max-width: 47.99rem) {
+    .feed-bar-inner {
+      padding-block: 10px;
+    }
+
+    .feed-chips {
+      display: none;
+    }
+
+    .feed-tools {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      gap: 8px;
+      width: 100%;
+      margin-left: 0;
+    }
+
+    .feed-type,
+    .feed-city {
+      display: block;
+      min-width: 0;
+    }
+
+    .feed-tools select {
+      width: 100%;
+      min-height: 44px;
+    }
+
+    .feed-sr,
+    .feed-count {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  /* ---- One project per screen ---- */
+  .feed-item {
+    display: flex;
+    align-items: center;
+    min-height: var(--feed-space);
+    padding-block: 16px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .feed-item-inner {
+    display: grid;
+    gap: 20px;
+    width: 100%;
+  }
+
+  /* The photo keeps its own shape and is sized to fit the screen, never cropped */
+  .feed-media {
+    --feed-photo-h: calc(var(--feed-space) - 32px - 236px);
+    display: block;
+    width: min(100%, calc(var(--feed-photo-h) * var(--ar)));
+    min-width: min(100%, 240px);
+  }
+
+  .feed-media :global(.photo) {
+    width: 100%;
+    height: auto;
+  }
+
+  .feed-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .feed-title a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.12em;
+  }
+
+  .feed-summary {
+    max-width: 46ch;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .feed-cta {
+    margin-top: 8px;
+    border: 1px solid var(--color-ink);
+    background: var(--color-white);
+    color: var(--color-ink);
+  }
+
+  .feed-cta:hover {
+    background: var(--color-ink);
+    color: var(--color-white);
+  }
+
+  /* Tablet and up: the summary shows in full */
+  @media (min-width: 48rem) {
+    .feed-summary {
+      display: block;
+      overflow: visible;
+    }
+
+    .feed-item {
+      padding-block: 24px;
+    }
+
+    .feed-media {
+      --feed-photo-h: calc(var(--feed-space) - 48px - 320px);
+    }
+  }
+
+  /* Desktop: text on the left, photo on the right (pushed to the right edge), both centred
+     on the screen. Phones keep the photo first. */
+  @media (min-width: 64rem) {
+    .feed-item {
+      padding-block: 32px;
+    }
+
+    .feed-item-inner {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--gutter);
+      align-items: center;
+    }
+
+    .feed-media {
+      --feed-photo-h: calc(var(--feed-space) - 64px);
+      grid-column: 6 / span 7;
+      grid-row: 1;
+      justify-self: end;
+    }
+
+    .feed-text {
+      grid-column: 1 / span 5;
+      grid-row: 1;
+      gap: 16px;
+    }
+  }
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-feed]')) {
+    const items = Array.from(root.querySelectorAll<HTMLLIElement>('.feed-item'));
+    const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+    const city = root.querySelector<HTMLSelectElement>('[data-city]');
+    const typeSelect = root.querySelector<HTMLSelectElement>('[data-type-select]');
+    const count = root.querySelector<HTMLElement>('[data-count]');
+    const empty = root.querySelector<HTMLElement>('[data-empty]');
+    const bar = root.querySelector<HTMLElement>('[data-feed-bar]');
+    const header = document.querySelector<HTMLElement>('.site-header');
+
+    // The pinned bar's real height sets each project's height and the jump offset
+    const measure = () => {
+      const h = bar?.offsetHeight ?? 0;
+      const top = (header?.offsetHeight ?? 0) + h;
+      root.style.setProperty('--feed-bar', `${h}px`);
+      document.documentElement.style.setProperty('--feed-snap-top', `${top}px`);
+    };
+    measure();
+    addEventListener('resize', measure, { passive: true });
+
+    const apply = (type: string, push: boolean) => {
+      for (const c of chips) c.setAttribute('aria-pressed', String(c.dataset.filter === type));
+      if (typeSelect) typeSelect.value = type;
+      const shown = items.filter((it) => {
+        const ok =
+          (!type || (it.dataset.types ?? '').split(' ').includes(type)) &&
+          (!city?.value || it.dataset.city === city.value);
+        it.hidden = !ok;
+        return ok;
+      });
+      // Renumber what is left: 01 / 03, 02 / 03, ...
+      const total = String(shown.length).padStart(2, '0');
+      shown.forEach((it, i) => {
+        const num = it.querySelector<HTMLElement>('[data-feed-num]');
+        if (num) num.textContent = `${String(i + 1).padStart(2, '0')} / ${total}`;
+      });
+      if (count) count.textContent = String(shown.length);
+      const word = root.querySelector<HTMLElement>('[data-count-label]');
+      if (word)
+        word.textContent = (shown.length === 1 ? word.dataset.one : word.dataset.many) ?? '';
+      empty?.classList.toggle('hidden', shown.length > 0);
+      if (push) {
+        const url = new URL(location.href);
+        if (type) url.searchParams.set('type', type);
+        else url.searchParams.delete('type');
+        history.replaceState(null, '', url);
+        // Once scrolled into the feed, jump back to the first matching project
+        const stuck = bar && bar.getBoundingClientRect().top <= (header?.offsetHeight ?? 0) + 1;
+        if (stuck && shown[0]) shown[0].scrollIntoView({ block: 'start' });
+      }
+    };
+
+    const current = () =>
+      chips.find((c) => c.getAttribute('aria-pressed') === 'true')?.dataset.filter ?? '';
+    for (const c of chips) c.addEventListener('click', () => apply(c.dataset.filter ?? '', true));
+    typeSelect?.addEventListener('change', () => apply(typeSelect.value, true));
+    city?.addEventListener('change', () => apply(current(), true));
+    const initial = new URL(location.href).searchParams.get('type') ?? '';
+    if (initial && chips.some((c) => c.dataset.filter === initial)) apply(initial, false);
+  }
+</script>

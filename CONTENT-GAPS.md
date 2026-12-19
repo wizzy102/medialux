@@ -4,15 +4,13 @@ Everything the site needs from Medialux that we don't have yet. Each gap shows u
 
 ## Business facts
 
-- [ ] Opening hours (contact page, JSON-LD). No street address: Medialux doesn't publish one
-- [ ] Public email address
 - [ ] Service area (Quebec only; which cities and regions exactly?)
 - [ ] Founding year (to write "depuis 19XX" instead of "over 25 years")
 - [ ] In-house equipment and capacity (CNC router, letter bender, paint booth, install truck or lift)
 - [ ] Do you handle municipal sign permits? In which cities?
 - [ ] Electrical certifications (CSA / UL), only if confirmed
-- [ ] Team names, roles and photos (with permission)
-- [ ] WhatsApp or text: used for customers or not?
+- [ ] The owner's name (and, if he wants, a short quote) for the About page, which says "the owner" for now
+- [ ] Team names and roles for the About page (photos of the owner and the crew are in)
 - [x] Main phone number: 514 917 4723 (confirmed from the Instagram bio; drop 517 887 4723)
 
 ## Logo
@@ -26,7 +24,6 @@ Everything the site needs from Medialux that we don't have yet. Each gap shows u
 - [ ] Original photo files (camera roll, not Instagram downloads), at least 12 projects
 - [ ] At least 4 day/night pairs of the same sign
 - [ ] At least 10 shop-floor photos (fabrication, install)
-- [ ] Written permission from each client to show their storefront and name
 - [ ] `photos-inventory.csv` filled in
 
 ## Copy
@@ -40,15 +37,9 @@ Everything the site needs from Medialux that we don't have yet. Each gap shows u
 - [ ] Real duration ranges for each process step (visit, design, fabrication, install). Placeholder ranges are on the site now: 1 week, 2–6 weeks, 2–3 weeks, 1 day
 - [ ] Warranty terms
 
-## Per project (shown as "À confirmer" on the site)
+## Per project
 
-For Le Cro Magnon, LSDE and the Medialux LED neon:
-
-- [ ] City and install year
-- [ ] Lighting type (front-lit, halo-lit, …), materials and size
-- [ ] Full project story: the brief, the constraints, what was built (2–4 short paragraphs)
-- [ ] Client permission (Le Cro Magnon and LSDE are pending)
-- [ ] Which client logos on the shop wall may be shown (Medialux neon photo)
+Nothing missing: Hôtel Espresso, Allons Burger, Loft Club Beauté, Crusty’s, Boulangerie Al-Amine, Centre DIB and Juliette & Chocolat are complete. Two lighting types were given as “to confirm”: Centre DIB (internal LED) and Juliette & Chocolat (front-lit LED). New projects need the same facts (city, year, sign type, lighting, materials, size, a short story and photos).
 
 ## Answers only Medialux can give
 
@@ -61,6 +52,7 @@ For Le Cro Magnon, LSDE and the Medialux LED neon:
 ## Privacy policy (Law 25)
 
 - [ ] Name, title and contact of the person in charge of personal information
+- [ ] Lawyer review of the Terms of use page (draft written 2026-12-18)
 - [ ] Where form data and photos are stored (hosting and email providers, country)
 - [ ] How long requests and photos are kept
 - [ ] Analytics tool, if any
@@ -73,6 +65,5 @@ Every grey frame marked "Photo à venir" names the photo it is waiting for. In s
 - Home: the featured project by day and by night (same spot), 3 fabrication photos (returns, LED modules, acrylic faces)
 - Each sign type: one lit example
 - Shop: 7 steps (design, cutting, bending returns, LEDs and wiring, painting, checking, installation)
-- Beyond signs: 2 photos for each of logos, print, vehicle lettering, window vinyl, banners/awnings
 - Bill 96 guide: one before/after pair of an adapted sign
 - 404: a sign with a burnt-out letter, if one exists

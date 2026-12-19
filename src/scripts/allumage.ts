@@ -15,8 +15,8 @@ export function initAllumage(): void {
   const q = <T extends Element>(sel: string) => Array.from(wall.querySelectorAll<T>(sel));
   const one = <T extends Element>(sel: string) => wall.querySelector<T>(sel)!;
   /** The halo of a letter: its tight core and its wide falloff. */
-  const halo = (k: string) => q<SVGPathElement>(`[data-halo="${k}"]`);
-  const lit = (k: string) => one<SVGPathElement>(`[data-lit="${k}"]`);
+  const halo = (k: string) => q<SVGUseElement>(`[data-halo="${k}"]`);
+  const lit = (k: string) => one<SVGUseElement>(`[data-lit="${k}"]`);
   const media = ['l-m', 'l-e', 'l-d', 'l-i', 'l-a'];
   const lux = ['l-l', 'l-u'];
   const xs = ['x-fwd', 'x-back'];
@@ -94,7 +94,7 @@ export function initAllumage(): void {
   }
 
   const routes = q<SVGPathElement>('[data-route]');
-  const faint = q<SVGPathElement>('.hero-outline-faint path');
+  const faint = q<SVGUseElement>('.hero-outline-faint use');
   const outline = one<SVGGElement>('.hero-outline');
   const router = one<SVGCircleElement>('[data-router]');
   const wipe = one<SVGRectElement>('.hero-wipe');
@@ -110,8 +110,8 @@ export function initAllumage(): void {
   }
   for (const f of faint) f.style.strokeOpacity = '0.15';
   for (const el of [
-    ...q<SVGElement>('.hero-face-lit path'),
-    ...q<SVGElement>('.hero-halo path'),
+    ...q<SVGElement>('.hero-face-lit use'),
+    ...q<SVGElement>('.hero-halo use'),
     ...tags,
   ]) {
     el.style.opacity = '0';
@@ -119,8 +119,8 @@ export function initAllumage(): void {
   wipe.style.transform = 'scaleX(0)';
   html.classList.remove('intro-pending');
   for (const el of [
-    ...q<SVGElement>('.hero-face-lit path'),
-    ...q<SVGElement>('.hero-halo path'),
+    ...q<SVGElement>('.hero-face-lit use'),
+    ...q<SVGElement>('.hero-halo use'),
     ...tags,
   ]) {
     el.style.opacity = '';

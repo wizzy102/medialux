@@ -13,11 +13,21 @@ import type { Lang } from '../i18n/routes';
 interface Props {
   project: Project;
   lang: Lang;
-  ratio?: '3/2' | '4/5' | '16/9' | '4/3';
+  ratio?: '3/2' | '4/5' | '16/9' | '4/3' | '1/1';
   headingLevel?: 'h3' | 'h2';
+  /** Desktop: the photo stretches to the height of its row (the narrow tile of a mirrored pair) */
+  fill?: boolean;
+  sizes?: string;
 }
 
-const { project, lang, ratio = '3/2', headingLevel = 'h3' } = Astro.props;
+const {
+  project,
+  lang,
+  ratio = '3/2',
+  headingLevel = 'h3',
+  fill = false,
+  sizes = '(min-width: 48rem) 46vw, 100vw',
+} = Astro.props;
 const d = project.data;
 const photo = photoOf(project, ['night', 'day', 'detail']);
 const H = headingLevel;
@@ -30,15 +40,47 @@ const caption = [
   .join(' — ');
 ---
 
-<a href={projectUrl(project.id, lang)} class="teaser group block no-underline">
-  <Photo
-    lang={lang}
-    alt={photo.alt[lang]}
-    src={photo.src}
-    ratio={ratio}
-    tone={photo.kind === 'night' ? 'night' : 'day'}
-    sizes="(min-width: 64rem) 58vw, 100vw"
-  />
+<a
+  href={projectUrl(project.id, lang)}
+  class:list={['teaser group block no-underline', { 'teaser-fill': fill }]}
+>
+  <div class="teaser-media">
+    <Photo
+      lang={lang}
+      alt={photo.alt[lang]}
+      src={photo.src}
+      ratio={ratio}
+      focus={photo.focus}
+      tone={photo.kind === 'night' ? 'night' : 'day'}
+      sizes={sizes}
+    />
+  </div>
   <H class="h3 mt-5 group-hover:underline">{d.title}</H>
   <p class="label muted mt-2">{caption}</p>
 </a>
+
+<style>
+  /* Desktop, narrow tile of a mirrored pair: the photo fills the height the wide square sets
+     for the row, cropped around its focus point. */
+  @media (min-width: 64rem) {
+    .teaser-fill {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .teaser-fill .teaser-media {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .teaser-fill .teaser-media :global(.photo) {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      aspect-ratio: auto !important;
+    }
+  }
+</style>

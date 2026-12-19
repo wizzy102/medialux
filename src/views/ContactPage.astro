@@ -1,9 +1,8 @@
 ---
-/** Contact (7.7). Only the phone number and Instagram are confirmed; the rest shows as gaps. */
+/** Contact (7.7): phone, email and Instagram. No hours and no text/WhatsApp (owner decision). */
 import Base from '../layouts/Base.astro';
 import PageIntro from '../components/PageIntro.astro';
 import TextField from '../components/ui/TextField.astro';
-import Todo from '../components/ui/Todo.astro';
 import { site } from '../data/site';
 import { pathFor, type Lang } from '../i18n/routes';
 import { t } from '../i18n/ui';
@@ -25,8 +24,6 @@ const c = fr
       lead: 'Le plus rapide : un appel. Pour une soumission, le formulaire nous donne tout ce qu’il faut.',
       phone: 'Téléphone',
       email: 'Courriel',
-      hours: 'Heures',
-      whatsapp: 'Texto ou WhatsApp',
       social: 'Instagram',
       form: 'Un message',
       formLead:
@@ -45,8 +42,6 @@ const c = fr
       lead: 'The fastest way is a call. For a quote, the form gives us everything we need.',
       phone: 'Phone',
       email: 'Email',
-      hours: 'Hours',
-      whatsapp: 'Text or WhatsApp',
       social: 'Instagram',
       form: 'Send a message',
       formLead: 'For a general question. For a price, use the quote request instead.',
@@ -57,7 +52,6 @@ const c = fr
       sent: 'Thank you. Presentation version: the message was not sent.',
       required: 'This field is required.',
     };
-const gap = fr ? 'à confirmer' : 'to confirm';
 ---
 
 <Base title={c.title} description={c.description}>
@@ -80,18 +74,8 @@ const gap = fr ? 'à confirmer' : 'to confirm';
           </dd>
           <dt class="label muted">{c.email}</dt>
           <dd>
-            {site.email ? (
-              <a href={`mailto:${site.email}`}>{site.email}</a>
-            ) : (
-              <Todo lang={lang} what={gap} />
-            )}
+            <a href={`mailto:${site.email}`}>{site.email}</a>
           </dd>
-          <dt class="label muted">{c.whatsapp}</dt>
-          <dd>
-            <Todo lang={lang} what={gap} />
-          </dd>
-          <dt class="label muted">{c.hours}</dt>
-          <dd>{site.hours ?? <Todo lang={lang} what={gap} />}</dd>
           <dt class="label muted">{c.social}</dt>
           <dd>
             <a href={site.instagram.url} rel="noopener">

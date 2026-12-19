@@ -11,10 +11,15 @@ import HeroAllumage from './HeroAllumage.astro';
 import ProjectTeaser from '../ProjectTeaser.astro';
 import Photo from '../ui/Photo.astro';
 import SectionHead from '../ui/SectionHead.astro';
-import { getProjects, photoOf, projectUrl } from '../../lib/projects';
+import { getProjects, isUpright, photoOf, projectUrl } from '../../lib/projects';
 import { businessSchema } from '../../lib/schema';
 import { pathFor, type Lang } from '../../i18n/routes';
 import { t } from '../../i18n/ui';
+import crustys from '../../assets/projects/crustys/logo.jpg';
+import centreDib from '../../assets/projects/centre-dib/pylon.jpg';
+import julietteChocolat from '../../assets/projects/juliette-chocolat/fascia.webp';
+// Shop row: projects not shown elsewhere on the home page
+const shopPhotos = [crustys, centreDib, julietteChocolat];
 
 interface Props {
   lang: Lang;
@@ -26,9 +31,12 @@ const fr = lang === 'fr';
 
 const projects = await getProjects();
 const featured = projects.find((p) => p.data.featured) ?? projects[0]!;
-const selected = projects.filter((p) => p !== featured).slice(0, 6);
+// Four projects in an even 2 × 2 grid, so no row is left half empty
+const selected = projects.filter((p) => p !== featured).slice(0, 4);
 const day = photoOf(featured, ['day']);
 const night = photoOf(featured, ['night']);
+// Square or portrait photos sit beside the text, uncropped; wide ones span the frame.
+const upright = isUpright(night) || isUpright(day);
 
 // DRAFT(fr)
 const c = fr
@@ -41,11 +49,11 @@ const c = fr
       shop: 'Fabriqué dans notre atelier',
       shopText:
         'Nous dessinons l’enseigne, puis nous la fabriquons : découpe, pliage des retours, câblage des DEL, peinture et installation. Un seul interlocuteur du dessin à la mise sous tension.',
-      shopLink: 'Voir l’atelier',
+      shopLink: 'Rencontrer l’équipe',
       fab: [
-        'Retours en aluminium pliés à la forme des lettres',
-        'Modules DEL posés et câblés dans une lettre ouverte',
-        'Faces en acrylique avant la pose de la moulure',
+        'Logo 3D de Crusty’s, fabriqué à l’atelier, sur le mur du restaurant',
+        'Pylône multilocataires du Centre DIB, fabriqué et installé à Laval',
+        'Enseigne de façade de Juliette & Chocolat, à Dollard-des-Ormeaux',
       ],
       signs: 'Types d’enseignes',
       process: 'Comment ça se passe',
@@ -59,11 +67,11 @@ const c = fr
       shop: 'Made in our shop',
       shopText:
         'We design the sign, then we build it: cutting, bending the returns, wiring the LEDs, painting and installing. One team from the drawing to the power-on.',
-      shopLink: 'See the shop',
+      shopLink: 'Meet the team',
       fab: [
-        'Aluminum returns bent to the shape of the letters',
-        'LED modules laid and wired inside an open letter',
-        'Acrylic faces before the trim cap goes on',
+        'Crusty’s 3D logo, built in our shop, on the restaurant wall',
+        'Centre DIB multi-tenant pylon, built and installed in Laval',
+        'Juliette & Chocolat fascia sign, in Dollard-des-Ormeaux',
       ],
       signs: 'Sign types',
       process: 'How it works',
@@ -77,29 +85,34 @@ const c = fr
   <section class="section pt-0" aria-labelledby="featured-title">
     <div class="frame">
       <SectionHead number="01" title={c.featured} />
-      <div class="mt-10">
-        <DayNight
-          lang={lang}
-          day={{ alt: day.alt[lang], src: day.src }}
-          night={{ alt: night.alt[lang], src: night.src }}
-          ratio="21/9"
-        />
-      </div>
-      <div class="grid-12 mt-10">
-        <div class="col-span-12 lg:col-span-5">
-          <h3 id="featured-title" class="display-l">
-            {featured.data.title}
-          </h3>
-          <p class="mt-5 max-w-[46ch]">{featured.data.summary[lang]}</p>
-          <a href={projectUrl(featured.id, lang)} class="link mt-6 inline-block">
-            {u.viewProject}{' '}
-            <span class="arrow" aria-hidden="true">
-              →
-            </span>
-          </a>
+      <div class:list={['mt-10', { 'grid-12 gap-y-10': upright }]}>
+        <div class:list={{ 'col-span-12 lg:col-span-6': upright }}>
+          <DayNight
+            lang={lang}
+            day={{ alt: day.alt[lang], src: day.src }}
+            night={{ alt: night.alt[lang], src: night.src }}
+            ratio={upright ? 'auto' : '21/9'}
+            sizes={upright ? '(min-width: 64rem) 46vw, 100vw' : '100vw'}
+          />
         </div>
-        <div class="col-span-12 mt-6 lg:col-span-6 lg:col-start-7 lg:mt-0">
-          <SpecSheet project={featured} lang={lang} compact />
+        <div class:list={upright ? 'col-span-12 lg:col-span-5 lg:col-start-8' : 'grid-12 mt-10'}>
+          <div class:list={upright ? '' : 'col-span-12 lg:col-span-5'}>
+            <h3 id="featured-title" class="display-l">
+              {featured.data.title}
+            </h3>
+            <p class="mt-5 max-w-[46ch]">{featured.data.summary[lang]}</p>
+            <a href={projectUrl(featured.id, lang)} class="link mt-6 inline-block">
+              {u.viewProject}{' '}
+              <span class="arrow" aria-hidden="true">
+                →
+              </span>
+            </a>
+          </div>
+          <div
+            class:list={upright ? 'mt-10' : 'col-span-12 mt-6 lg:col-span-6 lg:col-start-7 lg:mt-0'}
+          >
+            <SpecSheet project={featured} lang={lang} compact />
+          </div>
         </div>
       </div>
     </div>
@@ -110,17 +123,28 @@ const c = fr
     <div class="frame">
       <SectionHead number="02" title={c.work} id="work-title" />
       <div class="grid-12 mt-10 gap-y-12">
-        {selected.map((p, i) => (
-          <div
-            class:list={[
-              'col-span-12',
-              i % 3 === 0 ? 'lg:col-span-7' : 'lg:col-span-5',
-              i % 3 === 2 && 'lg:col-start-8',
-            ]}
-          >
-            <ProjectTeaser project={p} lang={lang} ratio={i % 3 === 0 ? '3/2' : '4/5'} />
-          </div>
-        ))}
+        {selected.map((p, i) => {
+          // Desktop: mirrored rows, wide square + narrow tile, then narrow + wide (7/5, 5/7).
+          // Tablet: two equal squares per row. Phone: one per row.
+          const wide = i % 4 === 0 || i % 4 === 3;
+          return (
+            <div
+              class:list={['col-span-12 md:col-span-6', wide ? 'lg:col-span-7' : 'lg:col-span-5']}
+            >
+              <ProjectTeaser
+                project={p}
+                lang={lang}
+                ratio="1/1"
+                fill={!wide}
+                sizes={
+                  wide
+                    ? '(min-width: 64rem) 55vw, (min-width: 48rem) 46vw, 100vw'
+                    : '(min-width: 64rem) 40vw, (min-width: 48rem) 46vw, 100vw'
+                }
+              />
+            </div>
+          );
+        })}
       </div>
       <a href={pathFor('work', lang)} class="link mt-12 inline-block">
         {u.allProjects}{' '}
@@ -139,16 +163,24 @@ const c = fr
         <LetterAnatomy lang={lang} mode="scroll" id="home-anatomy" />
       </div>
       <div class="grid-12 mt-16 gap-y-8">
-        {c.fab.map((cap) => (
+        {c.fab.map((cap, i) => (
           <div class="col-span-12 md:col-span-4">
-            <Photo lang={lang} alt={cap} caption={cap} ratio="4/5" tone="shop" />
+            <Photo
+              lang={lang}
+              alt={cap}
+              caption={cap}
+              src={shopPhotos[i]}
+              ratio="4/5"
+              sizes="(min-width: 48rem) 30vw, 100vw"
+              tone="shop"
+            />
           </div>
         ))}
       </div>
       <div class="grid-12 mt-12">
         <p class="col-span-12 lg:col-span-6">{c.shopText}</p>
         <div class="col-span-12 lg:col-span-4 lg:col-start-9">
-          <a href={pathFor('shop', lang)} class="link">
+          <a href={pathFor('about', lang)} class="link">
             {c.shopLink}{' '}
             <span class="arrow" aria-hidden="true">
               →

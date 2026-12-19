@@ -19,13 +19,15 @@ export const routes = {
   neon: { fr: '/enseignes/neon/', en: '/en/signs/neon-signs/' },
   lightBoxes: { fr: '/enseignes/caissons-lumineux/', en: '/en/signs/light-boxes/' },
   pylons: { fr: '/enseignes/pylones/', en: '/en/signs/pylons/' },
-  shop: { fr: '/atelier/', en: '/en/shop/' },
-  beyondSigns: { fr: '/au-dela-de-l-enseigne/', en: '/en/beyond-signs/' },
+  blade: { fr: '/enseignes/enseignes-en-drapeau/', en: '/en/signs/blade-signs/' },
+  interior: { fr: '/enseignes/signalisation-interieure/', en: '/en/signs/interior-signage/' },
+  about: { fr: '/a-propos/', en: '/en/about/' },
   bill96: { fr: '/loi-96-enseignes/', en: '/en/bill-96-signs/' },
   quote: { fr: '/soumission/', en: '/en/quote/' },
   contact: { fr: '/contact/', en: '/en/contact/' },
   faq: { fr: '/faq/', en: '/en/faq/' },
   privacy: { fr: '/confidentialite/', en: '/en/privacy/' },
+  terms: { fr: '/conditions-utilisation/', en: '/en/terms/' },
 } as const satisfies Record<string, Record<Lang, string>>;
 
 export type RouteKey = keyof typeof routes;

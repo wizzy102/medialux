@@ -1,10 +1,10 @@
 ---
 import View from '../../views/SignTypePage.astro';
-import { signTypes } from '../../data/signTypes';
+import { hasPage, signTypes } from '../../data/signTypes';
 
 export function getStaticPaths() {
   return signTypes
-    .filter((type) => type.page)
+    .filter(hasPage)
     .map((type) => ({ params: { type: type.slug.fr }, props: { type } }));
 }
 

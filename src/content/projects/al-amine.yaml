@@ -1,0 +1,35 @@
+# Source: Medialux (photo and facts sent on 2026-12-18). The bakery is at
+# 3549 avenue Lacombe, Montréal; only the neighbourhood is shown on the site.
+title: Boulangerie Al-Amine
+client: Boulangerie Al-Amine
+city: Montréal
+area:
+  fr: Côte-des-Neiges, Montréal
+  en: Côte-des-Neiges, Montréal
+province: QC
+signTypes: [led-logo]
+illumination: internal
+materials:
+  - fr: Aluminium, acrylique et vinyle imprimé
+    en: Aluminum, acrylic & printed vinyl
+size:
+  fr: Environ 8 × 5 pi
+  en: Approx. 8 × 5 ft
+year: 2021
+order: 5
+summary:
+  fr: Une boulangerie et restaurant libanais à Côte-des-Neiges. Une enseigne DEL surdimensionnée en forme de pointe de pizza, aux graphismes vifs, qui exprime l’identité du restaurant.
+  en: A Lebanese bakery and restaurant in Côte-des-Neiges. An oversized, custom-shaped LED pizza slice sign featuring vibrant graphics and a distinctive design that captures the restaurant’s identity.
+story:
+  fr:
+    - Pour la Boulangerie Al-Amine, avenue Lacombe, Medialux a fabriqué un caisson lumineux découpé selon la silhouette d’une pointe de pizza. La face en acrylique porte l’illustration imprimée sur vinyle, éclairée de l’intérieur aux DEL. Sur la photo, l’enseigne est dans notre atelier, juste avant la livraison.
+  en:
+    - For Boulangerie Al-Amine on avenue Lacombe, Medialux built a lit cabinet cut to the outline of a pizza slice. The acrylic face carries the illustration printed on vinyl, lit from inside with LEDs. In the photo, the sign is in our shop just before delivery.
+photos:
+  - kind: fab
+    src: ../../assets/projects/al-amine/pizza.jpg
+    alt:
+      fr: L’enseigne en forme de pointe de pizza de la Boulangerie Al-Amine, tenue par un membre de l’équipe dans l’atelier de Medialux
+      en: Boulangerie Al-Amine’s pizza-slice sign, held up by a team member in the Medialux shop
+status: published
+clientPermission: true

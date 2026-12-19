@@ -8,9 +8,11 @@ interface Props {
   lead?: string;
   crumbs?: { label: string; href?: string }[];
   size?: 'display-xl' | 'display-l';
+  /** The strong rule under the intro (off when the next block draws its own line) */
+  rule?: boolean;
 }
 
-const { lang, title, lead, crumbs = [], size = 'display-l' } = Astro.props;
+const { lang, title, lead, crumbs = [], size = 'display-l', rule = true } = Astro.props;
 ---
 
 <header class="frame page-intro">
@@ -38,7 +40,7 @@ const { lang, title, lead, crumbs = [], size = 'display-l' } = Astro.props;
   </div>
   {lead && <p class="lead mt-8 max-w-[52ch]">{lead}</p>}
   <slot />
-  <hr class="rule-strong mt-12" />
+  {rule && <hr class="rule-strong mt-12" />}
 </header>
 
 <style>
